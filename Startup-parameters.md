@@ -35,3 +35,6 @@ This runs the game, without sounds enabled and in windowed mode.
 
 `usages` - this draws the amount of units, structures, projectiles and particles in use vs available during gameplay
 
+
+## Changing screen resolution
+You cannot change the screen resolution (yet) via startup params. [Instead use this method.](https://github.com/stefanhendriks/Dune-II---The-Maker/wiki/Changing-screen-resolution)
