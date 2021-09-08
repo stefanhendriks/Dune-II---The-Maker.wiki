@@ -1,11 +1,11 @@
-There are several startup flags available to start `d2tm.exe` with.
+There are several startup parameters available to start `d2tm.exe` with.
 
 Usage is:
 ```
-d2tm.exe -<flag> ...
+d2tm.exe -<param> ...
 ```
 
-Multiple flags can be given at once.
+Multiple params can be given at once.
 
 **Example usage**
 
@@ -15,7 +15,7 @@ d2tm.exe -nosound -windowed
 
 This runs the game, without sounds enabled and in windowed mode.
 
-## Available flags
+## Available parameters
 
 `windowed` - run in Windowed mode
 
@@ -26,7 +26,7 @@ This runs the game, without sounds enabled and in windowed mode.
 `game <filename>` - run the game with a specific rules file (when not specific, default, it is `game.ini`)
 
 
-### Flags used for debugging
+### Parameters used for debugging purposes
 `noai` - disable AI behavior
 
 `oneai` - only enable one AI
