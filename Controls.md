@@ -14,7 +14,7 @@ RIGHT mouse button -> deselect / cancel
 GAME KEYS:
 ----------
 
-ESC			- quits instantly! (no confirmation asked)
+ESC			- quits **instantly**! (no confirmation asked)
 
 Arrow keys	- scroll through the map (is slow)
 
@@ -22,12 +22,12 @@ F11			- Take screenshot
 
 Mouse wheel - Map zooming. Press Z to restore.
 
-R			- hold, hover above structures. Mouse will turn into repair icon when structure
-			  can be repaired.
+R			- when hovering above structures, mouse will turn into repair icon when structure
+			  can be repaired. When hovering above units you can order a unit to repair itself (it will search a nearby repair facility. Or call a Carry-all to bring it there)
 
 F			- Show FPS
 
-D		    - When harvester selected, it will return to refinery (carryall will pickup if possible)
+D		    - When harvester selected, it will return to refinery (carryall will pickup if possible). When a MCV is selected it will deploy there (creating ConstYard)
 
 SHIFT		- Hold and click on other units to add them to your selection
 
