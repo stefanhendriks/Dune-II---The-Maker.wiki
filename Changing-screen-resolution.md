@@ -41,3 +41,5 @@ You can see the reasons for that in the `log.txt` file:
 2320|INFO|ALLEGRO|Commencing|Autodetecting resolutions
 2677|INFO|ALLEGRO|Failed to initializ graphics mode.|FAILED|Initializing graphics mode (fullscreen)
 ```
+
+You can try running in `windowed` mode if you believe the resolution is correct. Windowed mode supports different screen resolutions than fullscreen mode.
