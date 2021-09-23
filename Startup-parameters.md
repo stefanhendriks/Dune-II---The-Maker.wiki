@@ -23,7 +23,7 @@ This runs the game, without sounds enabled and in windowed mode.
 
 `nomusic` - no music enabled, sound effects remain enabled
 
-`game <filename>` - run the game with a specific rules file (when not specific, default, it is `game.ini`)
+`game <filename>` - run the game with a specific rules file (when not specified, default, it is `game.ini`)
 
 
 ### Parameters used for debugging purposes
