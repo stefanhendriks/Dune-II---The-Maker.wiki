@@ -7,3 +7,5 @@ Symptoms:
 Possible solutions:
 - Change the game's resolution in `game.ini` , [read here how to do that](https://github.com/stefanhendriks/Dune-II---The-Maker/wiki/Changing-screen-resolution)
 - Open executable properties; then tab Compatibility. Change high DPI settings => Override high DPI scaling behavior. Apply settings and try running again.
+
+[See also this GH ticket](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/314)
