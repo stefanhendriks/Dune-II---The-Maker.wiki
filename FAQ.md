@@ -22,3 +22,8 @@ For now, if you want to go to a next mission you can use the debug keys to quick
 - Open executable properties; then tab Compatibility. Change high DPI settings => Override high DPI scaling behavior. Apply settings and try running again.
 
 [See also this GH ticket](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/314)
+
+# Does it run on Linux/Mac OS?
+Currently D2TM runs natively on Windows. You might be able to run it on Wine. But do note that D2TM is a 32 bit application at the moment. There is work being done to upgrade the internal libraries so that D2TM can (also) become cross-platform.
+
+See also [this](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/58) and [this](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/57) ticket.
