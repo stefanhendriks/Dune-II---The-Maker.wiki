@@ -42,5 +42,7 @@ You can see the reasons for that in the `log.txt` file:
 2677|INFO|ALLEGRO|Failed to initializ graphics mode.|FAILED|Initializing graphics mode (fullscreen)
 ```
 
-You can try running in `windowed` mode if you believe the resolution is correct. Windowed mode supports different screen resolutions than fullscreen mode (see currently supported resolutions in [cScreenInit.cpp](https://github.com/stefanhendriks/Dune-II---The-Maker/blob/master/utils/cScreenInit.cpp#L29 "Supported resolutions array")).
+You can try running in `windowed` mode if you believe the resolution is correct. 
+
+For autodetecting screen resolutions, it uses the resolutions in [cScreenInit.cpp](https://github.com/stefanhendriks/Dune-II---The-Maker/blob/master/utils/cScreenInit.cpp#L29 "Supported resolutions array")).
 
