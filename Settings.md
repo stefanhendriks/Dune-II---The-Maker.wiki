@@ -1,3 +1,5 @@
+# Changing screen resolution
+
 Currently there is no options or config screen in-game.
 
 You *can* change the resolution by opening the `settings.ini` file (which is in the directory of `d2tm`).
