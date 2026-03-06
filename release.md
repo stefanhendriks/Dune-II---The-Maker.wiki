@@ -1,0 +1,55 @@
+## 🚀 Features
+
+- master / Windows focus    - PR: #806
+- Add ability to choose techlevel when setting up skirmish map    - PR: #737
+- feature/ display local time & time party duration (Ripps Idea)    - PR: #733
+- Improvement / m key notification  (Ripps idea)    - PR: #726
+- 7 iteration menu on OptionState    - PR: #674
+
+<details><summary>Uncategorized</summary>- Fix: Only allow clicking briefing/mentat buttons when talking is done    - PR: #795
+- Fix cause of crash when deathhand inaccurate cell is outside boundaries    - PR: #754
+- Shai Hulud should never spawn on map border    - PR: #753
+- Bug fix skirmish display    - PR: #722
+- Fix663 render strech full sprite    - PR: #724
+- technical / cTextDrawer improvement with introduction on cTextTextureCache    - PR: #740
+- missing port SDL2 / Enable screen shaking when building is destroyed    - PR: #742
+- improvement/ Settings.ini covers all command-line options    - PR: #725
+- Bug / fix particle colorization    - PR: #721
+- Refactoring / utils class have more constancy    - PR: #720
+- Rewriting text 1 / Integration     - PR: #711
+- Fix M_PI redefined    - PR: #719
+- Fix for #699 - When clicking Options the background should remain visible    - PR: #700
+- Fix for #701 - Improve performance for main menu running in Debug mode    - PR: #702
+- Fix for #692 - Particles have House color (corpses should render with proper house color)    - PR: #698
+- Fix for #696 - Make sure  flag works on startup    - PR: #697
+- Fix #708 no info_color on logbook    - PR: #709
+- bug/Fix694 wrong animation on planet & headquarters    - PR: #695
+- rewriting/Rewriting_ini_file    - PR: #682
+- fix/sound effects reversed    - PR: #691
+- fix/Fix visual button    - PR: #689
+- cmake_fix_warning    - PR: #687
+- 8 - cGame_refactoring    - PR: #678
+- 6 iteration context branch    - PR: #670
+- 5 Iterations on cSetupSkirmishGameState    - PR: #667
+- 4 Iteration on Map Generator    - PR: #662
+- 3_ Iteration on cMaps    - PR: #661
+- 2_ Iteration on Map/Minimap :     - PR: #658
+- 1_ Iteration on GuiButton : redesign GuiButtons    - PR: #660
+- Flag NoAI & Debug on settings    - PR: #656
+- bug/#653/game_crash_state_playing    - PR: #654
+- Master fix mira    - PR: #647
+- Fix shadow rendering issues after SDL2 migration    - PR: #642
+- Remove hard-coded version and retrieve from environment variable during build    - PR: #631
+- Change on ubuntu g++ version    - PR: #645
+- Refactor: Change the way how settings.ini is read and applied within the game    - PR: #632
+- Set maximum limit on RNG::rnd    - PR: #640
+- GH Actions: PR builds & master nightly    - PR: #637
+- Add Mira to credits    - PR: #630
+- Let rnd() implementation use std::uniform_int_distribution    - PR: #633
+- SDL2    - PR: #622
+- Air units should no longer damage self or friendly units    - PR: #592
+- Do not damage same-team air units    - PR: #588
+- Rewriting/c log    - PR: #506
+- Balancing - reduce repair speed    - PR: #509
+- Feature/284/pause between switching music    - PR: #507
+</details>
