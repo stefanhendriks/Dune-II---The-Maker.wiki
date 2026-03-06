@@ -9,6 +9,8 @@ Bleeding edge versions can be downloaded [here](https://stefanhendriks.github.io
 ## Configuring the game
 See `settings.ini` in the game, it contains comments and flags you can set/unset to enable/disable certain features.
 
+For more information see [this page](https://github.com/stefanhendriks/Dune-II---The-Maker/wiki/Settings).
+
 ## Controls
 See also the [control pages](https://github.com/stefanhendriks/Dune-II---The-Maker/wiki/Controls) to know more about how to play and what features are available.
 
