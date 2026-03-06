@@ -11,7 +11,7 @@ For now, if you want to go to a next mission you can use the debug keys to quick
 [Here are all debug keys listed](https://github.com/stefanhendriks/Dune-II---The-Maker/wiki/Controls#debug-mode-keys).
 
 
-# Game does not start (Windows 10)
+# Game does not start (Windows 10) (version 0.7.0 or lower)
 ## Symptoms
 - using `windowed.bat` you get "Failed to initialize graphics mode"
 - when starting `d2tm.exe` you get to see a menu, usually at the top right
