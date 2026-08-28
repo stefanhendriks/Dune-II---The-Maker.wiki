@@ -1,40 +1,65 @@
-There are several startup parameters available to start `d2tm.exe` with.
+You can start `d2tm` (`d2tm.exe` on Windows) with one or more parameters.
 
-Usage is:
+Usage:
+
 ```
-d2tm.exe -<param> ...
+d2tm[.exe] [-windowed] [-screenWidth <width>] ...
 ```
 
 Multiple params can be given at once.
 
-**Example usage**
+**Example**
 
 ```
 d2tm.exe -nosound -windowed
 ```
 
-This runs the game, without sounds enabled and in windowed mode.
+Runs the game windowed with all audio (sound effects and music) disabled.
 
-## Available parameters
+Run `d2tm --help` to print the full list from the game itself.
 
-`windowed` - run in Windowed mode
+## Graphics
 
-`nosound` - no sounds enabled
+`-windowed` - run in a window instead of fullscreen
 
-`nomusic` - no music enabled, sound effects remain enabled
+`-fullscreen` - run fullscreen instead of windowed
 
-`game <filename>` - run the game with a specific rules file (when not specified it uses `game.ini`)
+`-screenWidth <value>` - width of the screen / window (minimum 800)
 
+`-screenHeight <value>` - height of the screen / window (minimum 600)
 
-### Parameters used for debugging purposes
-`noai` - disable AI behavior
+## Sound / Music
 
-`oneai` - only enable one AI
+`-nosound` - disable all audio (sound effects and music)
 
-`noreinforcements` - do not spawn reinforcements during campaign missions
+`-nomusic` - disable music only; sound effects stay enabled
 
-`usages` - this draws the amount of units, structures, projectiles and particles in use vs available during gameplay
+## Experimental
 
+`-game <filename>` - run with a specific rules file instead of `game.ini`
 
-## Changing screen resolution
-You cannot change the screen resolution (yet) via startup params. [Instead use this method.](https://github.com/stefanhendriks/Dune-II---The-Maker/wiki/Changing-screen-resolution)
+## Other
+
+`-autopause` - pause the game when the window loses focus
+
+## Debugging
+
+`-debug` - run in debug mode
+
+`-debug-units` - draw extra debug information on units
+
+`-noai` - disable all player AI
+
+`-oneai` - disable all player AI except one
+
+`-nowormai` - disable the sandworm AI
+
+`-noreinforcements` - do not spawn reinforcements during campaign missions
+
+`-noairest` - disable the initial delay before player AI becomes active
+
+`-usages` - draw the count of units, structures, projectiles and particles in use vs. available during gameplay
+
+## Help
+
+`--help` - print the parameter list and exit
