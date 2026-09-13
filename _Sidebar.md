@@ -11,6 +11,7 @@
 - [How to create a release](How-to-create-a-release)
 
 ### Releases
+- [v0.8.5](v0.8.5)
 - [v0.8.0](v0.8.0)
 - [v0.7.0](v0.7.0)
 - [v0.6.0](v0.6.0)
