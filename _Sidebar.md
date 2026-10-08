@@ -8,6 +8,7 @@
 - [Settings](Settings)
 - [Startup parameters](Startup-parameters)
 - [FAQ](FAQ)
+- [Ideas](Ideas)
 - [How to create a release](How-to-create-a-release)
 
 ### Releases
