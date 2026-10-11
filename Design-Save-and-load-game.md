@@ -1,3 +1,5 @@
+Back to [Design](Design)
+
 Design notes for [#79 Save / load Game](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/79) (milestone v1.0.0).
 
 > Save/load using a 'snapshot' of the game. Store it in a format that is 'easy' readable; ie a JSON or INI format is fine. This will be superseded by an 'event' mechanism later.

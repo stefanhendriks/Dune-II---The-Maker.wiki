@@ -1,0 +1,13 @@
+How a feature will work: specifications and design choices for real, planned work.
+
+How this section works:
+- Every page belongs to an **open ticket**; the ticket tracks the work, the page holds the design.
+- Status: **open question** (needs decisions), **draft** (a proposal exists), **agreed**, **implemented**.
+- Speculative ideas go to [Ideas](Ideas); technical direction and epics go to [Architecture](Architecture).
+
+| Page | Tickets | Status |
+|---|---|---|
+| [Save and load game](Design-Save-and-load-game) | [#79](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/79) | draft |
+| [Build queues](Design-Build-queues) | [#672](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/672) | draft |
+| [AI](Design-AI) | [#199](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/199), [#203](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/203), [#205](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/205), [#1465](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1465) | open question |
+| [Balancing](Design-Balancing) | [#364](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/364) | open question (living page) |

@@ -1,11 +1,24 @@
-Loose ideas for D2TM that are not (yet) planned work. Each idea gets its own page with a first analysis of feasibility and effort.
+Speculative ideas and wishes for D2TM: "could this work, and do we want it?"
 
-| Idea | Summary | Possible next step |
+How this section works:
+- An idea lives here, **not** as an open ticket. Tickets that were really ideas have been closed and their content moved here, with a link back to the original ticket for history.
+- When an idea gets picked up, it gets a new ticket and (if needed) a [Design](Design) page.
+- See also: [Design](Design) (how a feature will work, ticket open) and [Architecture](Architecture) (technical direction and epics).
+
+| Theme | Page | Original tickets |
 |---|---|---|
-| [Voxels](Ideas-Voxels) | Turn every pixel into a voxel: looks the same by default, but allows zooming and rotating in true 3D | Proof of concept outside the game: extrude terrain tiles and visual-hull carve `UNIT_TANKBASE` from its 8 facings, export to `.vox` and inspect in MagicaVoxel (1 to 2 days). See [Possible next step](Ideas-Voxels#possible-next-step) |
+| Visuals | [Voxels](Ideas-Voxels) | none (new idea) |
+| Visuals | [Effects](Ideas-Effects) | [#259](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/259) |
+| Gameplay | [Win conditions](Ideas-Win-conditions) | [#107](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/107), [#228](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/228), [#229](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/229) |
+| Gameplay | [Units](Ideas-Units) | [#273](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/273), [#789](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/789) |
+| Gameplay | [Factions](Ideas-Factions) | [#136](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/136), [#138](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/138) |
+| Gameplay | [Game modes](Ideas-Game-modes) | [#66](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/66) |
+| Gameplay | [Multiplayer and alliances](Ideas-Multiplayer) | [#179](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/179), [#140](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/140) |
+| Modding | [Modding](Ideas-Modding) | [#78](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/78), [#82](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/82) |
+| Community | [Community](Ideas-Community) | [#222](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/222) |
 
-## Design notes for existing tickets
+## Possible next steps
 
-| Ticket | Page |
+| Idea | Next step |
 |---|---|
-| [#79 Save / load Game](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/79) | [Save and load game](Save-and-load-game): how a snapshot could be saved and loaded |
+| [Voxels](Ideas-Voxels) | Proof of concept outside the game: extrude terrain tiles and visual-hull carve `UNIT_TANKBASE` from its 8 facings, export to `.vox` and inspect in MagicaVoxel (1 to 2 days). See [Possible next step](Ideas-Voxels#possible-next-step) |
