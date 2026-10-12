@@ -1,7 +1,7 @@
 Technical direction and large tasks (epics) that need analysis before they are split into small tickets.
 
 How this section works:
-- Every page belongs to an **open epic ticket**. The analysis is done in the ticket or here; the actual work happens in small follow-up tickets and PRs.
+- The page holds the analysis and plan. The original epic tickets are closed and linked from the page (their comments still contain the full analysis); the actual work happens in small follow-up tickets and PRs.
 - Decisions and coding rules live in the repo, not here: [`.claude/rules/architecture-direction.md`](https://github.com/stefanhendriks/Dune-II---The-Maker/blob/master/.claude/rules/architecture-direction.md) and [`docs/adr/`](https://github.com/stefanhendriks/Dune-II---The-Maker/tree/master/docs/adr). Pages here link to them instead of copying them.
 
 | Page | Tickets |

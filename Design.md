@@ -1,7 +1,7 @@
 How a feature will work: specifications and design choices for real, planned work.
 
 How this section works:
-- Every page belongs to an **open ticket**; the ticket tracks the work, the page holds the design.
+- The page holds the design. The original tickets are closed and linked from the page; concrete work gets its own, smaller tickets. ([#79](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/79) is the exception: it is planned work for v1.0.0 and stays open.)
 - Status: **open question** (needs decisions), **draft** (a proposal exists), **agreed**, **implemented**.
 - Speculative ideas go to [Ideas](Ideas); technical direction and epics go to [Architecture](Architecture).
 

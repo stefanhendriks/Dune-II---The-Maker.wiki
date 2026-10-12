@@ -1,6 +1,6 @@
 Back to [Design](Design)
 
-Status: **open question**. Collects the AI design questions; each ticket stays open.
+Status: **open question**. Collects the AI design questions from the (now closed) tickets below.
 
 ## Scriptable campaign AI ([#199](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/199))
 

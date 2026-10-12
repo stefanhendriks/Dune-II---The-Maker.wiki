@@ -3,7 +3,7 @@ Speculative ideas and wishes for D2TM: "could this work, and do we want it?"
 How this section works:
 - An idea lives here, **not** as an open ticket. Tickets that were really ideas have been closed and their content moved here, with a link back to the original ticket for history.
 - When an idea gets picked up, it gets a new ticket and (if needed) a [Design](Design) page.
-- See also: [Design](Design) (how a feature will work, ticket open) and [Architecture](Architecture) (technical direction and epics).
+- See also: [Design](Design) (how a feature will work) and [Architecture](Architecture) (technical direction and epics).
 
 | Theme | Page | Original tickets |
 |---|---|---|
