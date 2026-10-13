@@ -1,18 +1,118 @@
 Back to [Architecture](Architecture)
 
-Epic: [#1476 Get rid of cGameInterface](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1476). Full analysis and plan: in the ticket.
+Origin: [#1476 Get rid of cGameInterface](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1476) (closed; the analysis from that ticket lives on this page now).
 
 ## Summary
 
-`cGameInterface` is a concrete, never-subclassed class that forwards ~35 methods to `cGame`. It adds no polymorphic value, but is used in ~80 files. The direction is to remove it, migrating each dependency onto `sGameServices` or a narrow service (e.g. `AudioContext`, `cEventEmitter`, `cMouse`), one small PR at a time.
+`cGameInterface` (`src/game/cGameInterface.h`/`.cpp`) is a concrete, never-subclassed class that forwards its methods to `cGame`. It has exactly one instance, created in `cGame_logic.cpp` and stored in `GameContext`. It adds no polymorphic value: it is a "middle man" that hides how much of `cGame` a class really depends on.
+
+The goal is **not** "replace `cGameInterface*` with `cGame*`". That was the first plan, and it was rejected: it would widen the dependency on the `cGame` god object instead of shrinking it. The goal is that every class depends on the **narrow service it actually needs** (`sGameServices` fields, `AudioContext`, `cEventEmitter`, `cMouse`, ...), and never on `cGame` or `cGameInterface`.
+
+## Key finding
+
+`sGameServices` (`src/include/sGameServices.h`) is already passed to every `cGameState` and game object constructor. Most `cGameInterface` methods are a double hop through `cGame` back to a pointer that is already sitting in that struct, one line away. Many classes simply kept `services->ctx->getGameInterface()` and threw away the narrower fields.
 
 ## Rules while migrating
 
 See [`architecture-direction.md`](https://github.com/stefanhendriks/Dune-II---The-Maker/blob/master/.claude/rules/architecture-direction.md):
 - no new `cGameInterface` dependencies;
-- cache narrow services as their own member, no `m_services->x->y()` chains;
-- check construction order before caching an `sGameServices` field.
+- cache a narrow service as its own member, no `m_services->x->y()` chains;
+- check construction order before caching an `sGameServices` field (when does `cGame::setupGame()` assign it?).
 
-## Progress
+## The pattern
 
-Tracked through PRs referencing #1476 (batches of classes per PR).
+Proven with the pilot [#1477](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1477) (`getReinforcements()`):
+
+1. If no narrow home exists yet, add a field to `sGameServices` and wire it once in `cGame::setupGame()`.
+2. Swap the call sites to that field.
+3. Delete the method from `cGameInterface`.
+4. Drop the `m_interface` member once a class no longer uses it.
+
+No test suite covers this, so every PR: `./rebuildmacos.sh && ./create_release.sh` plus a manual smoke run of the paths that the migrated calls touch.
+
+## Pitfalls found so far
+
+- **Construction order.** #1479 caught a real null-pointer crash: `cIni` and `cSideBarDrawer` cached the draw manager before `cGame::setupGame()` had created it.
+- **`onNotifyGameEvent` name clash.** `cGameInterface::onNotifyGameEvent()` just calls `emitGameEvent()`. `cGame` has its *own* `onNotifyGameEvent()`, which is the real `cScenarioObserver` callback and behaves differently. A blind rename would silently rewire call sites to the wrong method. Every call site must become an `emitGameEvent`/`cEventEmitter` call, verified one by one.
+- **Wrong counts from loose greps.** Grep on the interface variable names (`m_interface->`, `m_gameInterface->`, `iface->`, `getGameInterface()->`), not on `->methodName(`: many method names also exist on other classes.
+
+## Tiers
+
+Each remaining method falls in one tier, by how much work it takes to move. Status as of 2026-10-13 (master `f03bf0f5d`): **~165 call sites** left.
+
+### Tier 1: narrow home already exists, pure call-site swap
+
+Low risk: same underlying object, no logic involved. Ticket: [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547).
+
+| Method | Calls | Where | Swap to |
+|---|---|---|---|
+| `getMouse()` | 4 | `cGamePlaying`, `cSelectYourNextConquestState`, `cSetupSkirmishState` | `services->mouse` |
+| `getMapCamera()` | 3 | `cMap`, `cGamePlaying`, `cSetupSkirmishState` | `services->mapCamera` (mind construction order) |
+| `getMapViewport()` | 1 | `cGamePlaying` | `services->mapViewport` |
+| `getGameSettings()` | 2 | `cMiniMapDrawer`, `CreditsDrawer` | `services->settings` |
+| `emitGameEvent()` | 2 | `cGamePlaying` | `services->eventEmitter` |
+| `reduceShaking()` | 1 | `cGamePlaying` | `services->screenShake` |
+
+Also in this tier: methods on `cGameInterface` that **nobody calls anymore** and can simply be deleted: `addNotification`, `drawCursor`, `getColorFadeSelected`, `getColorFadeSelectedLimited`, `getMissionStats`, `shakeScreen`. The same goes for `m_interface` members in classes that no longer use them.
+
+### Tier 2: needs plumbing first
+
+Low risk once wired: follow the #1477 pattern. Ticket: [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548).
+
+| Method | Calls | Where | What is missing |
+|---|---|---|---|
+| `getGameSettings()` | 4 | `AbstractMentat` | Mentats are built with only a `GameContext*` (in `cMentatState`, `cTellHouseState`). They need the settings passed in. |
+| `getPlayer(id)` | 2 | `BeneMentat` | Same: mentats need `cGameObjectContext` (or just the human player). |
+| `getScreenTexture()` | 3 | `cOptionsState`, `cWinLoseState` | The screen texture lives on `cGame` and has no narrow home yet. |
+
+### Tier 3: real logic beyond forwarding
+
+Moving these means relocating logic, not just a pointer. Low to medium risk. Ticket: [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549). Related: [#1529](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1529) (audio methods don't belong on `cGame`).
+
+| Method | Calls | Where | Logic that has to move |
+|---|---|---|---|
+| `playSoundWithDistance()` | 15 | `cUnit` (10), `bullet`, `cAbstractStructure`, `CreditsDrawer`, `common.cpp` | distance-to-volume/pan math, depends on map camera zoom and map size |
+| `playSound()` | 8 | mouse states, `cPlayer`, `cGamePlaying` | thin, check overloads |
+| `playMusicByType()` | 3 | `cPlayer`, `cSelectYourNextConquestState`, `cSetupSkirmishState` | needs "are we in `GAME_PLAYING`" and the human player's house |
+| `playVoice()` | 1 | `cPlayer` | looks up the player's house first |
+| `drawTextFps()` / `drawTextTime()` | 2 | `cGamePlaying` | text formatting with time manager, settings and text drawer |
+
+`AudioContext` must stay narrow (no `cMapCamera`, no game objects), so world-position math stays at the caller side or in a small helper, not inside `AudioContext`.
+
+### Tier 4: commands to the state machine (deliberately deferred)
+
+`setTransitionToWithFadingOut`, `setNextStateToTransitionTo`, `initiateFadingOut`, `changeStateFromMentat`, `getCurrentState`, `missionInit`, `setupPlayers`, `loadScenario`, `initSkirmish`, `loadMapFromEditor`, `prepareMentatToTellAboutHouse`, `prepareMentatForPlayer`, `jumpToSelectYourNextConquestMission`, `goingToWinLoseBrief`, `setMissionWon`/`setMissionLost`, `checkMissionWinOrFail`, `setWinFlags`/`setLoseFlags`, `setPlayerToInteractFor`. About 75 calls, mostly in game states and mentats.
+
+These are not data fetches with a narrower home: they are real commands to `cGame`, which owns the state machine. **Decision:** do not force them into `sGameServices`. Once tiers 1, 2, 3 and 5 are done, `cGameInterface` is left with only these. Then make one small final call: delete it and give `cGameState` a direct, explicit dependency, or keep it as a small, honest "state-machine control" interface. Related: [#1383](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1383) (extract `cGameStateMachine`).
+
+### Tier 5: `onNotifyGameEvent` (do last, on its own)
+
+21 calls in `cPlayer` (8), `cEditorState` (5), `cGamePlaying` (3), `cUnit` (2), `cUnits`, `cMouseDeployState`, `cPlayerBrainMissionKindDeathHand`. See the name clash under pitfalls: every site becomes `cEventEmitter::emit`, verified by hand, in its own PR.
+
+This also frees the `iface` parameters of `REINFORCE`, `cUnits::unitCreate` and `createBullet`. Related: [#1289](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1289).
+
+## Order
+
+1. Tier 1 and the dead-code cleanup (quick, low risk).
+2. Tier 2.
+3. Tier 3.
+4. Tier 5, alone.
+5. Decide on Tier 4.
+
+Tiers 1 to 3 can run in parallel.
+
+## Tickets
+
+| Tier | Ticket |
+|---|---|
+| 1 | [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547) |
+| 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) |
+| 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) |
+| 4 | not yet, decision after the rest |
+| 5 | not yet, after tiers 1 to 3 |
+
+Related: [#1490](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1490) (narrow `GameContext` usage the same way), [#1294](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1294) (dependency instantiation order).
+
+## Done so far
+
+Removed via PRs that reference #1476, among others: `getReinforcements` (#1477), `getRenderDrawManager` (#1478), `getDrawManager` (#1479), the power/spice getters (#1482), most `getGameSettings` and `getMouse` calls in drawers (#1483, #1491, #1493, #1499, #1501 to #1507), and the `cUnit`, `cMiniMapDrawer`, `cItemBuilder`/`cMap` migrations (#1531, #1533, #1544). In September there were ~293 call sites; now ~165.
