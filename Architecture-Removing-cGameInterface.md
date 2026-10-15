@@ -12,7 +12,7 @@ One coding agent at a time works through this as a stack of small PRs. PR titles
 | 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) | part 1: [#1574](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1574) (mentats get settings and player; removes `getGameSettings`, `getPlayer`); part 2: [#1575](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1575) (screen texture via `sGameServices::screenTexture`; removes `getScreenTexture`) | both parts open, stacked on #1573 |
 | 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) | part 1: [#1576](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1576) (`playSound`, `playVoice`); part 2: [#1577](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1577) (`playSoundWithDistance`, moved to a helper in `utils/common`); part 3: [#1578](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1578) (`playMusicByType`); part 4: [#1579](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1579) (`drawTextFps`, `drawTextTime`, moved into `cGamePlaying`) | all 4 parts open, stacked on #1575 |
 | 5 | [#1570](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1570) | | not started; the stack is paused for review of tiers 1 to 3 |
-| 4 | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) | | decided: group by group, no replacement class; design proposal for review on [Game state transitions](Architecture-Game-state-transitions) |
+| 4 | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) (closed) | | waiting for the architecture discussion on [Game state transitions](Architecture-Game-state-transitions); follow-up tickets after that |
 
 ## Summary
 
@@ -93,7 +93,7 @@ Moving these means relocating logic, not just a pointer. Low to medium risk. Tic
 
 ### Tier 4: commands to the state machine (deliberately deferred)
 
-Ticket: [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) (74 calls on `b836f989`). **Decided 2026-10-15:** no replacement class; move the calls group by group to where their data lives (state machine, the target state's `onEnter()`, mission lifecycle). Design proposal: [Game state transitions](Architecture-Game-state-transitions). `setWinFlags`/`setLoseFlags` only forward to `cGameConditionChecker`, which is already on `sGameServices`, so those 2 calls are a pure swap.
+Ticket: [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) (closed 2026-10-15; 74 calls on `b836f989`). **Decided 2026-10-15:** no replacement class; move the calls group by group to where their data lives (state machine, the target state's `onEnter()`, mission lifecycle). Design proposal: [Game state transitions](Architecture-Game-state-transitions). `setWinFlags`/`setLoseFlags` only forward to `cGameConditionChecker`, which is already on `sGameServices`, so those 2 calls are a pure swap.
 
 `setTransitionToWithFadingOut`, `setNextStateToTransitionTo`, `initiateFadingOut`, `changeStateFromMentat`, `getCurrentState`, `missionInit`, `setupPlayers`, `loadScenario`, `initSkirmish`, `loadMapFromEditor`, `prepareMentatToTellAboutHouse`, `prepareMentatForPlayer`, `jumpToSelectYourNextConquestMission`, `goingToWinLoseBrief`, `setMissionWon`/`setMissionLost`, `checkMissionWinOrFail`, `setWinFlags`/`setLoseFlags`, `setPlayerToInteractFor`. About 75 calls, mostly in game states and mentats.
 
