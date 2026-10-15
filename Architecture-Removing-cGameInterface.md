@@ -8,7 +8,7 @@ One coding agent at a time works through this as a stack of small PRs. PR titles
 
 | Tier | Ticket | PRs | Status |
 |---|---|---|---|
-| 1 | [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547) | part 1: [#1569](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1569) (unused methods and members); part 2: `cGamePlaying` call sites; part 3: the rest | in progress, part 1 open |
+| 1 | [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547) | part 1: [#1569](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1569) (unused methods and members); part 2: [#1572](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1572) (`cGamePlaying` call sites, stacked on #1569); part 3: the rest, plus the `setWinFlags`/`setLoseFlags` swap from tier 4 | in progress, parts 1 and 2 open, part 3 started |
 | 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) | | not started |
 | 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) | | not started |
 | 5 | [#1570](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1570) | | not started, after tiers 1 to 3 |
