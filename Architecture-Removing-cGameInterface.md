@@ -2,6 +2,18 @@ Back to [Architecture](Architecture)
 
 Origin: [#1476 Get rid of cGameInterface](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1476) (closed; the analysis from that ticket lives on this page now).
 
+## Tracker
+
+One coding agent at a time works through this as a stack of small PRs. PR titles end in "(cGameInterface removal, tier N, part X of Y)". Updated 2026-10-15, master `b836f989`: **143 call sites** left.
+
+| Tier | Ticket | PRs | Status |
+|---|---|---|---|
+| 1 | [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547) | part 1: [#1569](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1569) (unused methods and members); part 2: `cGamePlaying` call sites; part 3: the rest | in progress, part 1 open |
+| 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) | | not started |
+| 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) | | not started |
+| 5 | [#1570](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1570) | | not started, after tiers 1 to 3 |
+| 4 | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) | | not started, decision first, last |
+
 ## Summary
 
 `cGameInterface` (`src/game/cGameInterface.h`/`.cpp`) is a concrete, never-subclassed class that forwards its methods to `cGame`. It has exactly one instance, created in `cGame_logic.cpp` and stored in `GameContext`. It adds no polymorphic value: it is a "middle man" that hides how much of `cGame` a class really depends on.
@@ -33,7 +45,7 @@ No test suite covers this, so every PR: `./rebuildmacos.sh && ./create_release.s
 ## Pitfalls found so far
 
 - **Construction order.** #1479 caught a real null-pointer crash: `cIni` and `cSideBarDrawer` cached the draw manager before `cGame::setupGame()` had created it.
-- **`onNotifyGameEvent` name clash.** `cGameInterface::onNotifyGameEvent()` just calls `emitGameEvent()`. `cGame` has its *own* `onNotifyGameEvent()`, which is the real `cScenarioObserver` callback and behaves differently. A blind rename would silently rewire call sites to the wrong method. Every call site must become an `emitGameEvent`/`cEventEmitter` call, verified one by one.
+- **`onNotifyGameEvent` name clash.** `cGameInterface::onNotifyGameEvent()` just calls `emitGameEvent()`. `cGame` has its *own* `onNotifyGameEvent()` (the `cScenarioObserver` override), and many observers (`cPlayer`, mouse states, brain missions) have one too. As of `b836f989` both `cGame` methods end in `emitGameEvent()`, but a blind rename can still hit the wrong class. Every call site on an interface pointer becomes a `cEventEmitter::emit` call, verified one by one.
 - **Wrong counts from loose greps.** Grep on the interface variable names (`m_interface->`, `m_gameInterface->`, `iface->`, `getGameInterface()->`), not on `->methodName(`: many method names also exist on other classes.
 
 ## Tiers
@@ -81,15 +93,17 @@ Moving these means relocating logic, not just a pointer. Low to medium risk. Tic
 
 ### Tier 4: commands to the state machine (deliberately deferred)
 
+Ticket: [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) (74 calls on `b836f989`, with options for the decision below). `setWinFlags`/`setLoseFlags` only forward to `cGameConditionChecker`, which is already on `sGameServices`, so those 2 calls are a pure swap.
+
 `setTransitionToWithFadingOut`, `setNextStateToTransitionTo`, `initiateFadingOut`, `changeStateFromMentat`, `getCurrentState`, `missionInit`, `setupPlayers`, `loadScenario`, `initSkirmish`, `loadMapFromEditor`, `prepareMentatToTellAboutHouse`, `prepareMentatForPlayer`, `jumpToSelectYourNextConquestMission`, `goingToWinLoseBrief`, `setMissionWon`/`setMissionLost`, `checkMissionWinOrFail`, `setWinFlags`/`setLoseFlags`, `setPlayerToInteractFor`. About 75 calls, mostly in game states and mentats.
 
 These are not data fetches with a narrower home: they are real commands to `cGame`, which owns the state machine. **Decision:** do not force them into `sGameServices`. Once tiers 1, 2, 3 and 5 are done, `cGameInterface` is left with only these. Then make one small final call: delete it and give `cGameState` a direct, explicit dependency, or keep it as a small, honest "state-machine control" interface. Related: [#1383](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1383) (extract `cGameStateMachine`).
 
 ### Tier 5: `onNotifyGameEvent` (do last, on its own)
 
-21 calls in `cPlayer` (8), `cEditorState` (5), `cGamePlaying` (3), `cUnit` (2), `cUnits`, `cMouseDeployState`, `cPlayerBrainMissionKindDeathHand`. See the name clash under pitfalls: every site becomes `cEventEmitter::emit`, verified by hand, in its own PR.
+Ticket: [#1570](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1570). 19 calls on `b836f989` in `cPlayer` (8), `cEditorState` (5), `cGamePlaying` (3), `cUnits`, `cMouseDeployState`, `cPlayerBrainMissionKindDeathHand` (the 2 in `cUnit` are commented out now). See the name clash under pitfalls: every site becomes `cEventEmitter::emit`, verified by hand, in its own PR.
 
-This also frees the `iface` parameters of `REINFORCE`, `cUnits::unitCreate` and `createBullet`. Related: [#1289](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1289).
+This also frees the `iface` parameters of `REINFORCE` and `cUnits::unitCreate`. (`createBullet`'s `iface` is freed by tier 3, `playSoundWithDistance`.) Related: [#1289](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1289).
 
 ## Order
 
@@ -108,8 +122,8 @@ Tiers 1 to 3 can run in parallel.
 | 1 | [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547) |
 | 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) |
 | 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) |
-| 4 | not yet, decision after the rest |
-| 5 | not yet, after tiers 1 to 3 |
+| 4 | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) |
+| 5 | [#1570](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1570) |
 
 Related: [#1490](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1490) (narrow `GameContext` usage the same way), [#1294](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1294) (dependency instantiation order).
 
