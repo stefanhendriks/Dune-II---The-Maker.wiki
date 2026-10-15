@@ -9,8 +9,8 @@ One coding agent at a time works through this as a stack of small PRs. PR titles
 | Tier | Ticket | PRs | Status |
 |---|---|---|---|
 | 1 | [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547) | part 1: [#1569](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1569) (unused methods and members); part 2: [#1572](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1572) (`cGamePlaying` call sites, stacked on #1569); part 3: [#1573](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1573) (removes `getMouse`, `getMapCamera`, `getMapViewport`, `emitGameEvent`, `reduceShaking`, plus `setWinFlags`/`setLoseFlags` from tier 4; `getGameSettings` stays for tier 2) | all 3 parts open, stacked |
-| 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) | stacked on #1573, no PR yet | in progress |
-| 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) | | not started |
+| 2 | [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548) | part 1: [#1574](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1574) (mentats get settings and player; removes `getGameSettings`, `getPlayer`); part 2: [#1575](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1575) (screen texture via `sGameServices::screenTexture`; removes `getScreenTexture`) | both parts open, stacked on #1573 |
+| 3 | [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) | stacked on #1575, no PR yet | in progress |
 | 5 | [#1570](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1570) | | not started, after tiers 1 to 3 |
 | 4 | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) | | not started, decision first, last |
 
