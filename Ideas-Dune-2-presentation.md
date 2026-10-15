@@ -25,3 +25,13 @@ Questions before this can be planned:
 *Originally [#129](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/129) (2020), extension of the intro.*
 
 Same idea for the cutscenes during the campaign (and the house endings). Builds on whatever playback the intro gets. The game ending itself is tracked in [#131](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/131) and [#675](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/675).
+
+## More mentat voice lines
+
+*Originally [#186](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/186) (2020).*
+
+Dune 2 has more in-game voice lines than D2TM plays, e.g. "<house> unit destroyed", "Missile launched", "Base is under attack". Analyse which lines Dune 2 uses and when, then add them, with a setting for how chatty the mentat is.
+
+Today D2TM plays a handful of lines (construction complete, harvester deployed, radar on/off, unit deployed, reinforcements, enemy approaching, wormsign, mission won/lost) through `AudioContext::playVoice()`.
+
+Related open tickets: [#239](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/239) combine chopped-up voice samples into sentences, [#1446](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1446) dedicated mixer track for voices, [#1077](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1077) Sardaukar announcer.

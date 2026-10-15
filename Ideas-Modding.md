@@ -25,3 +25,14 @@ Related open tickets: [#1327](https://github.com/stefanhendriks/Dune-II---The-Ma
 Let players (or a mod, see [Load the game as a mod](#load-the-game-as-a-mod)) add their own music. A `music.ini` would list the files and the kind of music each one is (peace, attack, win, lose, menu, briefing, ...), with "peace" as default.
 
 Today the tracks are fixed: `AudioContext::playMusicByType()` picks a random `MIDI_*` sample per music type from the packed audio data, so the number of tracks per type is hard-coded too.
+
+## Campaigns with more than 9 missions
+
+*Originally [#183](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/183) (2020).*
+
+Allow a campaign with more than 9 missions (e.g. a modded campaign). The 9-mission structure of Dune 2 is still hard-coded:
+- the mapping from mission to the region the player conquers (`cSelectYourNextConquestState::loadScenarioAndTransitionToNextState()`, a chain of `if (iMission == n)`);
+- the region files per house and mission (`cIni::loadRegionfile()`);
+- special cases for missions 8 and 9 in the campaign AI (`cPlayerBrainCampaign.cpp`, around line 448).
+
+Related: what happens after the last mission ([#131](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/131), [#675](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/675)).
