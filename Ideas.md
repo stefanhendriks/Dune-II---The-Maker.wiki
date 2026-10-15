@@ -8,13 +8,15 @@ How this section works:
 | Theme | Page | Original tickets |
 |---|---|---|
 | Visuals | [Voxels](Ideas-Voxels) | none (new idea) |
-| Visuals | [Effects](Ideas-Effects) | [#259](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/259) |
+| Visuals | [Effects](Ideas-Effects) | [#259](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/259), [#67](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/67) |
+| Visuals | [Dune 2 presentation](Ideas-Dune-2-presentation) | [#125](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/125), [#128](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/128), [#129](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/129) |
+| Gameplay | [Mission statistics](Ideas-Mission-statistics) | [#102](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/102) |
 | Gameplay | [Win conditions](Ideas-Win-conditions) | [#107](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/107), [#228](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/228), [#229](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/229) |
 | Gameplay | [Units](Ideas-Units) | [#273](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/273), [#789](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/789) |
 | Gameplay | [Factions](Ideas-Factions) | [#136](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/136), [#138](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/138) |
 | Gameplay | [Game modes](Ideas-Game-modes) | [#66](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/66) |
 | Gameplay | [Multiplayer and alliances](Ideas-Multiplayer) | [#179](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/179), [#140](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/140) |
-| Modding | [Modding](Ideas-Modding) | [#78](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/78), [#82](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/82) |
+| Modding | [Modding](Ideas-Modding) | [#78](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/78), [#80](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/80), [#82](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/82) |
 | Community | [Community](Ideas-Community) | [#222](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/222) |
 
 ## Possible next steps
