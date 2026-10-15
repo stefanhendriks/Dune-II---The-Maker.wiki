@@ -7,5 +7,6 @@ How this section works:
 | Page | Tickets |
 |---|---|
 | [Removing cGameInterface](Architecture-Removing-cGameInterface) | [#1476](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1476) (closed epic), [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547), [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548), [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) |
+| [Game state transitions](Architecture-Game-state-transitions) | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571), [#1383](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1383) |
 | [Technical debt](Architecture-Technical-debt) | [#1475](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1475) |
 | [Audio](Architecture-Audio) | [#1449](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1449), [#1447](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1447), [#1446](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1446) |
