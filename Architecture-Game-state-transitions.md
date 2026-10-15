@@ -2,7 +2,7 @@ Back to [Architecture](Architecture)
 
 Origin: [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571) (tier 4 of [Removing cGameInterface](Architecture-Removing-cGameInterface)). Related: [#1383](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1383) (extract `cGameStateMachine`).
 
-Status: **proposal, for review.** Three of the four open questions were decided on 2026-10-15 (see [Decisions](#decisions)). Code references are against master `27a63924`.
+Status: **proposal, for review.** All four open questions were decided on 2026-10-15 (see [Decisions](#decisions)). Code references are against master `27a63924`.
 
 ## Summary
 
@@ -132,7 +132,7 @@ Does the proposal match well-known patterns, and how far is D2TM from them? Refe
 |---|---|---|---|---|
 | **GoF State** | A context object delegates behaviour to a current state object; states decide the next state. | Close. `cGameState` has virtual think/draw/input and `cGame` is the context. The difference: the *setup* per state lives in the context (`setState()`), not in the states. | That is exactly steps 1 to 3. No new concept needed. | None. |
 | **FSM with enter/exit actions** | Each state does its own setup on enter and cleanup on exit, so the caller does not need to know what the target needs (Nystrom, "Enter and Exit Actions"). | Missing. Enter logic is the `setState()` table above; exit logic barely exists (only pausing the timer for options). | This *is* the proposal (`onEnter(previous)`/`onExit()`). Low risk, one state per PR. | Nystrom's entry actions take no arguments; D2TM decided to pass a transition context instead (decision 1), which is a common variant. |
-| **Deferred transitions** | Transition requests are queued and applied at a safe point. SFML's `StateStack` queues push/pop/clear and applies them after `update()` and `handleEvent()`; Godot removes the old scene at once but swaps in the new one at the end of the frame, "so both scenes aren't running at the same time". | Half. `setNextStateToTransitionTo()` is deferred; the win/lose/editor paths are immediate. | Part of step 5 (`requestTransition()`). | Supports question 3: both references defer everything. Remaining risk is only the win/lose test run. |
+| **Deferred transitions** | Transition requests are queued and applied at a safe point. SFML's `StateStack` queues push/pop/clear and applies them after `update()` and `handleEvent()`; Godot removes the old scene at once but swaps in the new one at the end of the frame, "so both scenes aren't running at the same time". | Half. `setNextStateToTransitionTo()` is deferred; the win/lose/editor paths are immediate. | Part of step 5 (`requestTransition()`). | Matches decision 4: both references defer everything. |
 | **Pushdown (stack) state machine** | A stack of states: push an overlay, pop to resume what was underneath (Nystrom, "Pushdown Automata"; SFML's `StateStack` also draws the states below the top one). | Faked. The options screen over a mission is "cached `PLAYING` + `prevState` + a screenshot background + a resume special case" (`:847`). `cSelectMissionState` also gets a `prevState`. | Optional step after 5: `push(OPTIONS)`/`pop()` in the state machine. Options no longer needs `prevState` or the screenshot (it can draw the paused state under it), and `PLAYING` needs no "coming back from options" branch: a pop just resumes. Medium effort: draw and input must then walk the stack, and `onEnter`/`onExit` need a "covered/uncovered" variant (or `onPause`/`onResume`). | A later alternative to caching (decision 3 keeps the cache for now): with a stack, `PLAYING` stays alive because it is *under* options, not because it is cached. |
 
 **Conclusion:** the proposal is the standard "enter/exit + deferred transitions" FSM, which both references use; nothing in it is unusual. The one pattern it does not adopt yet is the stack, and D2TM already imitates one for the options overlay. Recommendation: do steps 1 to 5 as planned, and keep "options as a pushed state" as a separate, later step, since it only pays off once `onEnter`/`onExit` exist.
@@ -144,16 +144,4 @@ Decided by Stefan on 2026-10-15.
 1. **`onEnter()` gets a transition context, not just the previous state.** A small "bag of data" (`s_TransitionContext`, name to be decided) with the previous state plus metadata that depends on where we came from, for example "the mission was won" (today `m_missionWasWon` on `cGame`).
 2. **Session values go in that same context.** "Map to edit" and "mission to jump to" travel with the transition instead of in `s_DataCampaign` or a separate struct. Long-lived campaign progress (house, region) stays in `s_DataCampaign`.
 3. **Cached states stay** (`REGION`, `PLAYING`, `EDITOR`, `OPTIONS`). The "paused at the options menu, resume the mission" flow depends on it. A state stack (see the comparison above) could replace this later, but not now.
-
-## Open question
-
-**Should every state change wait until the current frame's work is done?**
-
-Today there are two ways to change state:
-
-- **Wait ("deferred"):** most code calls `setNextStateToTransitionTo(X)`. That only writes down "go to X". The game loop does the switch at one fixed moment, when no state code is running.
-- **Switch now ("immediate"):** winning or losing does not wait. `cGamePlaying::evaluatePlayerStatus()` calls `checkMissionWinOrFail()` (`cGamePlaying.cpp:419`), which calls `setMissionWon()`, which switches to `GAME_WINNING` on the spot (`cGame_logic.cpp:346`). At that moment `cGamePlaying` is still running its own think code.
-
-Today that works by luck: the check is the last line of that method. If someone adds a line after it (say, "update the sidebar"), that line runs while the game already thinks it is on the winning screen. For a state that is not cached, the object would even be destroyed while its own code is still running. With "wait", `setMissionWon()` only writes down "go to WINNING"; the mission finishes its frame normally and the switch happens right after. The player sees no difference (at most one frame later).
-
-Proposal: always wait. Answer needed: yes, or is there a case where a switch must happen in the middle of a frame?
+4. **All transitions are deferred, including win and lose.** A state change is only written down and applied at the one fixed point in the game loop, when no state code is running. Today win/lose switch on the spot: `cGamePlaying::evaluatePlayerStatus()` calls `checkMissionWinOrFail()` (`cGamePlaying.cpp:419`), which reaches `setMissionWon()`/`setMissionLost()` and `setState()` (`cGame_logic.cpp:346`, `:374`) while `cGamePlaying` is still running. The same goes for the debug win/lose keys, `goingToWinLoseBrief()` and `loadMapFromEditor()`. After the change the mission finishes its frame and the switch happens right after; the player sees no difference. Needs one test run of the win and lose paths.
