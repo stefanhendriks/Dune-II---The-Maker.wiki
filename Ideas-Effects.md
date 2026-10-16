@@ -29,3 +29,17 @@ Today (`bullet.cpp`, the damage loop around line 311) the damage already falls o
 *Originally [#182](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/182) (2020).*
 
 Dune 2 shows a small "sand impact" animation when a rocket lands on sand without hitting anything. In D2TM a missed rocket shows the same `deathParticle` explosion as a hit. Needs a sand-impact particle (asset in the Data repo) and a check in the bullet's impact code whether anything was hit.
+
+## Wheeled units wobble over rocky terrain
+
+*Originally [#191](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/191) (2020).*
+
+Let wheeled units (Trike, Quad, and maybe the Harvester and MCV) wobble a little when they drive over rock or mountain cells, so the terrain feels rougher than sand. Purely visual: a small, random pixel offset (or alternating offset) when drawing the unit, only while it moves over a rocky cell. Units have no such draw offset today.
+
+## Smoother outer edges of the map
+
+*Originally [#195](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/195) (2020), see the [forum post](https://forum.dune2k.com/topic/20495-d2tm-progress/?do=findComment&comment=402290).*
+
+The map ends with sharp edges and corners. Instead, let it fade to black: render the outermost border and draw a special "fade to black" tile on top of it (not fog of war). Purely visual, units can't drive onto these cells, so the fade has to be short.
+
+Today the outer border cells are simply not drawn (`cMapDrawer.cpp`, the "skip outer border cells" check around line 189), which gives the hard edge.
