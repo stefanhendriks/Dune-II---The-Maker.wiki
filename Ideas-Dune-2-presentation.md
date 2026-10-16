@@ -34,4 +34,20 @@ Dune 2 has more in-game voice lines than D2TM plays, e.g. "<house> unit destroye
 
 Today D2TM plays a handful of lines (construction complete, harvester deployed, radar on/off, unit deployed, reinforcements, enemy approaching, wormsign, mission won/lost) through `AudioContext::playVoice()`.
 
-Related open tickets: [#239](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/239) combine chopped-up voice samples into sentences, [#1446](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1446) dedicated mixer track for voices, [#1077](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1077) Sardaukar announcer.
+Related open tickets: [#1446](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1446) dedicated mixer track for voices, [#1077](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1077) Sardaukar announcer.
+
+See also [Composable mentat sentences](#composable-mentat-sentences) below.
+
+## Composable mentat sentences
+
+*Originally [#239](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/239) (2020).*
+
+Today each in-game mentat line ("Construction complete", etc.) is one fixed WAV sample per house (`SOUND_VOICE_01_ATR` .. `SOUND_VOICE_10_ORD` in `gfxaudio.h`). Dune 2 instead uses chopped-up samples (words and short phrases) and combines them into sentences.
+
+The idea: do the same, and make the combinations configurable (e.g. in an INI file), so new sentences can be made without new recordings. That also makes it a [Modding](Ideas-Modding) hook, and an easy way to get more of the Dune 2 voice lines above.
+
+Points to work out:
+- Where the word samples come from (Dune 2 voice files) and how they are packed; assets belong in the Data repo (`Dune-II---The-Maker-Data`).
+- Playing a sequence of samples back to back, on the voice track ([#1446](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1446)).
+
+Related open ticket: [#235](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/235) "Missile launched" when a Death Hand is launched (can be done with a single sample, does not need this).

@@ -36,3 +36,19 @@ A Saboteur that attracts sandworms: risky to send over open sand, so getting it 
 Dune 2 has unit modes: Guard, Area Guard, Ambush, Hunt, Harvest, Sabotage. D2TM has Guard (units attack enemies nearby without chasing them, [#278](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/278), `canGuard` in the unit info). The other modes don't exist; player orders are move, attack, repair, capture and unload (`eUnitActionIntent`). Modes could also give the AI and scenario files a way to place units in ambush or hunting mode, as Dune 2 scenarios do.
 
 Related open ticket: [#197](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/197) improve unit AI under threat.
+
+## Dune 2 quirk: split attack for two-shot units
+
+*Originally [#217](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/217) (2020), from a list of Dune 2 behaviours.*
+
+In Dune 2, a unit that fires 2 projectiles per attack can split them over 2 targets: when the first projectile destroys its target, or when the unit gets a new order before the second projectile is fired, the second one goes to the new target.
+
+D2TM has two-shot units too (`fireTwice` in the unit info, e.g. Quad, Launcher, Siege Tank, Devastator; the second shot only happens above a health threshold, see `cUnit.cpp` near `canFireTwice`). Whether the second shot should follow a new target is a choice for a possible "Dune 2 mode" (see [Game modes](Ideas-Game-modes)).
+
+## Dune 2 quirk: destroyed units reveal the area around them
+
+*Originally [#218](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/218) (2020), from a list of Dune 2 behaviours.*
+
+In Dune 2, when a player-controlled ground unit is destroyed, its reveal range jumps to the maximum and the unrevealed territory around it gets revealed. A last look around before it goes, so losing a scout still tells you something.
+
+D2TM clears shroud with the unit's `sight` while it moves (`cMap::clearShroud()`); `cUnit::die()` does no extra reveal today. Like the split attack above, this fits a possible "Dune 2 mode".
