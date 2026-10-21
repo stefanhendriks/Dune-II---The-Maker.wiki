@@ -6,6 +6,7 @@ How this section works:
 
 | Page | Tickets |
 |---|---|
+| [Overview](Architecture-Overview): the main building blocks and how they fit; start here | [#1627](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1627) |
 | [Removing cGameInterface](Architecture-Removing-cGameInterface) | [#1476](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1476) (closed epic), [#1547](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1547), [#1548](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1548), [#1549](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1549) |
 | [Game state transitions](Architecture-Game-state-transitions) | [#1571](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1571), [#1383](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1383) |
 | [Technical debt](Architecture-Technical-debt) | [#1475](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1475) |
