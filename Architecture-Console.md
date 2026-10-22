@@ -111,6 +111,23 @@ Unit names come from `cIniUtils::getUnitTypeFromString()`, which already accepts
 
 Later, without design work: `reveal` (F5), `player <n>` (switch control, 0 to 3 keys), `killcarryalls` (F6), `shroud` (Ctrl+F4), toggles for the debug flags in `cGameSettings`, and read-only info commands such as `status` (credits, power, unit counts per player), which do not need debug mode.
 
+### 4b. More commands (Stefan, 2026-10-22)
+
+Feasibility per idea, checked on master `0f4ddf27`:
+
+| Command | Where it lives | Feasibility |
+|---|---|---|
+| `debug on\|off` | `cGameSettings::m_debugMode`, logger flag | Easy; designed in section 5, part of [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632). |
+| `speed [1-10\|+\|-]` | `cTimeManager::setGlobalSpeed(int)` (clamps to 1..10, sets the tick duration, so a lower number is faster) and `setGlobalSpeedVariation()`, used by `GAME_SPEED_UP/DOWN` in `cGame_logic.cpp` | Easy, the API exists. Not a cheat (the keypad keys already work for everyone). Print the value with "1 = fastest" so the inverted scale is not confusing. |
+| `volume music\|sound <0-10>` | `cSoundPlayer::setMusicVolume()` / `setSoundVolume()` (0..10 scale in the getters), reached via `AudioContext::getSoundPlayer()`, as the options screen does (`cOptionsState.cpp:240`); `AudioContext::toggleMusic()` for `music on\|off` | Easy. Not a cheat. Better: add `setMusicVolume`/`setSoundVolume` to `AudioContext` instead of using the "escape hatch" `getSoundPlayer()`. |
+| `ai pause\|resume` | AI brains tick in `cPlayer::think()` (`brain_->think()`, every 100 ms) and `cPlayer::thinkFast()`. `-noai` (`cGameSettings::isDisableAI()`) only decides at mission start whether brains are created (`cPlayers.cpp:175`); `-noairest` (`isNoAiRest()`) shortens the brain rest timer at `serviceInit()` | Medium. Needs a new runtime flag (for example `cGameSettings::m_aiPaused`) checked in `cPlayer::think()`/`thinkFast()` for non-human players. Pausing the brain stops decisions only: units keep executing their last orders, and the sandworm and Fremen brains need a decision (pause too, or not). `ai rest off` (the `-noairest` effect at runtime) would need each brain to re-read the setting, not only at `serviceInit()`. Cheat. |
+| `view <player>` | `cGamePlaying::tryDebugSwitchToPlayer()` (TAB + 0..3): switches control, the drawn player (`cDrawManager::setPlayerToDraw()`) and input to that player | Easy, call the existing method; accept players 0..6 instead of only 0..3. Cheat. |
+| `shroud on\|off`, `grid on\|off` | `cMapDrawer::setDrawWithoutShroudTiles()` (held TAB + D, `cDrawManager.cpp:358`), `setDrawGrid()` (held G, debug mode) | Easy. Today these only last while the keys are held; as commands they become toggles. TAB + D also shows list ids in the sidebar (`cBuildingListDrawer.cpp:471`); a `listids on\|off` can cover that. |
+
+Side note: `keys.md` describes TAB as "Cycle debug visualization mode", but in the code TAB is a held modifier (TAB + F-keys for the debug actions, TAB + 0..3 for the player switch, TAB + D for no shroud); nothing cycles. The `view`/`shroud` commands replace that, and `keys.md` can be corrected in the same change.
+
+**Keys run commands (Stefan's idea).** Once the commands above exist, the debug features run through one path: a key is bound to a command in a text file, and the command does the work. That is step 2 of "Debug keys, subsume or complement?" in section 3 (a shipped `debug.cfg` with `bind` lines), so open question 6 is answered: yes. Stefan said "an ini file"; whether the binds live in a `[BINDS]` section of `settings.ini` or in `console.cfg` is open question 8.
+
 ### 5. Gate: debug mode, switchable in game
 
 Decided by Stefan (2026-10-22): debug mode is the gate, and it can be turned on and off during the game from the console.
@@ -140,7 +157,7 @@ Commands such as `damage` and `kill` need targets. Options:
 | C. Selection, then cursor | selected units, else the selected structure, else the unit or structure under the mouse | error "nothing selected or under the cursor" | works typed and bound; matches today's Shift+F4/F5 | the cursor fallback can hit something you did not mean |
 | D. Cursor only | whatever is under the mouse | error | same as today's keys | while typing, the mouse is often not where you look |
 
-**Recommendation: C**, resolved in this order: selected units, else the selected structure (`cPlayer::getSelectedUnits()`, `getSelectedStructure()`), else what is under the mouse cell (same layer lookups as Shift+F4: unit, structure, worm, air unit), else an error. The console prints what was hit ("damaged 3 units"), so a cursor fallback is never silent. Explicit targets (option A) can be added later as an optional argument without breaking C.
+**Decided (Stefan, 2026-10-22): C**, resolved in this order: selected units, else the selected structure (`cPlayer::getSelectedUnits()`, `getSelectedStructure()`), else what is under the mouse cell (same layer lookups as Shift+F4: unit, structure, worm, air unit), else an error. The console prints what was hit ("damaged 3 units"), so a cursor fallback is never silent. Explicit targets (option A) can be added later as an optional argument without breaking C.
 
 Note: for a typed command the mouse cell is wherever the pointer rests while typing. If it rests on the console bar or the sidebar there may be no map cell under it; the error message should then say so ("mouse is not over the map").
 
@@ -153,18 +170,20 @@ Note: for a typed command the mouse cell is wherever the pointer rests while typ
 ## Suggested tickets
 
 1. [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632): command registry, tokenizer, debug gate (`debug on|off`), targeting, and the first commands (`help`, `win`, `lose`, `credits`, `spawn`, `damage`, `kill`), sharing code with the debug keys. Removes the dead `cGame::onKeyDownDebugMode()`.
-2. (after the open questions) `console.cfg` with `exec`, `alias`, `bind`, `unbind`; `TOGGLE_CONSOLE` in `settings.ini`/`keys.md`; `console.md`.
-3. (after 2) debug keys move from `settings.ini` to a shipped `debug.cfg`.
-4. (separate, #673) a console scrollback, so output does not only go to the notification area.
+2. `speed`, `volume`, `view`, `shroud`, `grid` (section 4b): small, can follow #1632 directly. `ai pause|resume` as its own ticket (needs a runtime flag).
+3. (after the open questions) `console.cfg` with `exec`, `alias`, `bind`, `unbind`; `TOGGLE_CONSOLE` in `settings.ini`/`keys.md`; `console.md`.
+4. (after 3) debug keys move from `settings.ini` to a shipped `debug.cfg`.
+5. (separate, #673) a console scrollback, so output does not only go to the notification area.
 
 Unit tests (Catch2): the tokenizer (quotes, `;`, comments), alias expansion with the depth limit, and player/unit name resolution are pure logic and fit in `tests/` without SDL.
 
 ## Open questions for Stefan
 
 1. ~~**Gate strength.**~~ Answered 2026-10-22: debug mode is the gate, switchable with `debug on|off`, and `Alt+C` requires debug mode (section 5).
-2. **Targeting.** Option C (selection, then the thing under the cursor, else an error), or B (selection only, error when nothing is selected)?
+2. ~~**Targeting.**~~ Answered 2026-10-22: option C (selected units, else the selected structure, else under the cursor, else an error).
 3. **Bind versus `settings.ini`.** When a key has both a `bind` and a `settings.ini` action: bind wins with a warning (proposal), or refuse the bind?
 4. **Argument order.** Player last and optional (`credits 5000 [player]`, proposal), or player first as in the original list (`credits <player> <n>`)?
 5. **`lose <player>` for an AI.** Destroy everything that player owns (proposal), or is "lose" only meant for the human player?
-6. **Debug keys.** Fine to eventually move the `DEBUG_*` keys out of `settings.ini` into a `debug.cfg` (step 2 of section 3), or should they stay as remappable actions?
+6. ~~**Debug keys.**~~ Answered 2026-10-22: yes, debug features run through commands bound to keys in a text file (section 4b).
 7. **Debug mode across missions.** Cheat mode resets when going to the menu or a briefing. Should a debug mode turned on with `debug on` reset there too (proposal: no, it stays on until `debug off`; `-debug` behaves the same today)?
+8. **Where binds live.** A `[BINDS]` section in `settings.ini` (one file for every key, existing parser, players already edit it), or `console.cfg` next to it (also holds `alias` and `exec`, Quake style)? Proposal: `console.cfg`, because aliases and binds belong together and the game never writes `settings.ini` anyway; `settings.ini` keeps the named game controls.
