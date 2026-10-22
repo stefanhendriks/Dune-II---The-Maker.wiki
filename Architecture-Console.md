@@ -6,7 +6,7 @@ Status: **design proposal, not a committed spec.** No code yet. First ticket: [#
 
 ## Goal
 
-A console in the style of Quake and Half-Life: type a command and something happens in the game. Commands can be grouped under an alias and bound to a key in `settings.ini` (a `[BINDS]` section, no extra file). The first commands are cheats for testing (`win`, `lose`, `credits`, `spawn`, `damage`), so they must not be usable in normal play.
+A console in the style of Quake and Half-Life: type a command and something happens in the game. Commands can be bound to a key in `settings.ini` (a `[BINDS]` section, no extra file). The first commands are cheats for testing (`win`, `lose`, `credits`, `spawn`, `damage`), so they must not be usable in normal play.
 
 ## What exists today (master `0f4ddf27`)
 
@@ -38,6 +38,8 @@ The parser has no access to the game, and there is no scrollback: all output goe
 | Ctrl+F4 | clear shroud around the mouse cell | `clearShroud()` (does not need TAB) |
 | 0 to 3 | switch control to player 0 to 3 | `tryDebugSwitchToPlayer()` |
 
+Open PR [#1534](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1534) (viewport bookmarks) remaps these: all debug actions to Shift+Tab+F<n> (F2 win, F3 lose, F4 credits, F5 reveal, F6 carryalls, F7 destroy, F8 ornithopter, F9 worm, F10 damage, F12 clear shroud) and the player switch to Tab+0..3; F1 to F5 and Alt+F1 to F5 become the bookmark keys. Section 3 builds on that scheme.
+
 Side notes found during the analysis:
 - `cGame::onKeyDownDebugMode()` (`cGame_logic.cpp:1444`) is an older copy of the same handler with no callers (dead code).
 - `keys.md` does not list F9 (spawn worm), and does not mention that TAB must be held.
@@ -60,52 +62,64 @@ struct ConsoleCommand {
 };
 ```
 
-- `ConsoleCommandRegistry` (new classes, so no `c` prefix) maps lowercase names to commands, and also holds aliases (section 3).
+- `ConsoleCommandRegistry` (new classes, so no `c` prefix) maps lowercase names to commands.
 - `GuiConsoleMessageParser` becomes a tokenizer plus a call into the registry. The `key value` scheme and the odd word count check go: commands take **positional arguments**, like Quake.
 - The registry checks `isCheat` and `needsGamePlaying` before calling the handler, and prints the usage line when the argument count is wrong. Handlers only do the work.
-- Built-in commands (`help`, `echo`, `debug`, `alias`, `bind`) are registered by `cGame`. Gameplay commands are registered by `cGamePlaying`, which `cCreatorState` creates once and caches, so it can register in its constructor with handlers that use its own `m_objects` / `m_info`.
+- Built-in commands (`help`, `echo`, `debug`, `bind`, `unbind`) are registered by `cGame`. Gameplay commands are registered by `cGamePlaying`, which `cCreatorState` creates once and caches, so it can register in its constructor with handlers that use its own `m_objects` / `m_info`.
 - **The debug keys and the commands share one implementation.** Each debug key body moves into a named `cGamePlaying` method (`debugWin()`, `debugGiveCredits(player, amount)`, ...). The key action and the console command both call it. This adds no new `cGameInterface` call sites (the existing `setMissionWon()` call just moves), in line with [Removing cGameInterface](Architecture-Removing-cGameInterface).
 
 ### 2. Syntax
 
 Quake rules, which every `.cfg` user knows:
-- tokens are separated by spaces; double quotes group a token: `alias rich "credits 10000; echo kaching"`;
+- tokens are separated by spaces; double quotes group a token: `bind Shift,Tab,F4 "credits 10000; echo kaching"`;
 - `;` separates commands on one line;
 - `//` starts a comment (in files);
-- command and alias names are case insensitive; arguments keep their case.
+- command names are case insensitive; arguments keep their case.
 
-### 3. Binds and aliases in `settings.ini`
+### 3. Binds in `settings.ini`
 
 Decided by Stefan (2026-10-22): **no extra file.** Key-to-command binds go in a `[BINDS]` section of `settings.ini`, next to `[KEYS]`. There is no `console.cfg`, no `debug.cfg` and no `exec`.
 
+Key scheme: this section assumes PR [#1534](https://github.com/stefanhendriks/Dune-II---The-Maker/pull/1534) (viewport bookmarks) is merged as it stands. That PR moves the bookmarks onto F1 to F5 (jump) and Alt+F1 to F5 (save), moves every debug action to **Shift+Tab+F<n>** and the player switch to **Tab+0..3**, and makes `Tab` a real modifier token (`requireTab` in `s_KeyBinding`, parsed by `parseBinding()`, part of `checkForClashes()`).
+
 ```ini
 [BINDS]
-# <keys>=<commands>; key names and modifiers as in [KEYS]; ; separates commands
-F2=win
-F3=lose
-F4=credits 5000 all
-Shift,F4=kill
-Shift,F5=damage
-F8=spawn ornithopter
-F9=spawn sandworm
+# <keys>=<commands>; key names and modifiers (Ctrl, Alt, Shift, Tab) as in [KEYS]; ; separates commands
+Shift,Tab,F2=win
+Shift,Tab,F3=lose
+Shift,Tab,F4=credits 5000 all
+Shift,Tab,F5=reveal
+Shift,Tab,F6=killcarryalls
+Shift,Tab,F7=kill
+Shift,Tab,F8=spawn ornithopter
+Shift,Tab,F9=spawn sandworm
+Shift,Tab,F10=damage
+Shift,Tab,F12=clearshroud
+Tab,0=view 0
+Tab,1=view 1
+Tab,2=view 2
+Tab,3=view 3
 ```
 
-- **Format**: the left side is a key in the `[KEYS]` format (SDL scancode name, modifiers as `Shift,F4`), parsed by the existing `cKeyBindings::parseBinding()`; the right side is one or more commands. The line splits on the first `=`, so commands may contain `=`.
+These are exactly the #1534 `DEBUG_*` keys, so nothing changes for anyone who learned them.
+
+- **Format**: the left side is a key in the `[KEYS]` format (SDL scancode name, modifiers `Ctrl`, `Alt`, `Shift`, `Tab` as in `Shift,Tab,F2`), parsed by the existing `cKeyBindings::parseBinding()` into an `s_KeyBinding`; the right side is one or more commands. The line splits on the first `=`, so commands may contain `=`.
 - **Loading**: `cIniFile` already stores `[BINDS]` lines as key/value pairs, but `cSection` has no way to list its keys (`cKeyBindings::loadFromSection()` only looks up the action names it knows). A small `cSection` accessor that returns all entries is needed. Duplicate keys: the last line wins (`cSection::addValue()` already logs it).
+- **Matching**: binds use the same `cKeyBindings::matches()` as actions. Since #1534 a modifier that is held but not required blocks the match, so `Shift,Tab,F2` does not fire on Alt+F2 and a plain `F2` bind would not fire while Tab is held.
 - **Runtime**: binds fire when the key is pressed while the console is closed. The command goes through the registry, so the debug gate (section 5) applies: `F2=win` does nothing while debug mode is off.
 - **`bind` / `unbind` commands**: change binds for the current session only. The game never writes `settings.ini` (#729), so a bind that should stay goes in the file.
-- **`alias <name> "<commands>"`**: defines a new command name, typed in the console (session only). An alias may not shadow a built-in command, and expansion has a depth limit, so `alias a b; alias b a` prints an error instead of hanging. Whether aliases also get a section in `settings.ini` is open question 9.
+- **No aliases** (Stefan, 2026-10-22). An alias is only a reusable name for a command list, and a bind can already hold `cmd1; cmd2`. Can be added later if typing the same list in the console gets tedious.
 
 **Relation to `[KEYS]` and `keys.md`:**
 - `[KEYS]` stays the place for the named game controls (`eKeyAction`): scrolling, groups, repair, and so on.
 - `[BINDS]` attaches **command strings** to keys. That is new: today a key can only trigger a fixed action.
-- When a key has both a `[BINDS]` entry and a `[KEYS]` action, the bind wins and a warning is logged at startup (open question 3).
+- **Conflicts**: `[BINDS]` entries go into the same `cKeyBindings::checkForClashes()` map as the actions (scancode plus Ctrl/Alt/Shift/Tab), so a bind on a key that an action already uses is logged at startup. Example: `F2=win` collides with `JUMP_TO_VIEWPORT_BOOKMARK_2` and `Alt,F2=...` with `SAVE_VIEWPORT_BOOKMARK_2`; the defaults above avoid both. On a clash the bind wins (open question 3).
 - The console toggle key gets its own action, `TOGGLE_CONSOLE`, in `[KEYS]` and `keys.md` (the leftover item from #673). It cannot be a bind, otherwise a broken bind locks you out of the console.
 - `keys.md` gets a short "Console" section: the toggle key, the default binds, and a pointer to a new `console.md` (repo root, next to `keys.md`) with the command list. `.claude/rules/key-bindings.md` already requires `keys.md` and `resources/bin/settings.ini` to be updated together; that covers `[BINDS]` as well.
 
 **Debug keys, subsume or complement?** In two steps:
-1. Complement: commands and `DEBUG_*` keys call the same methods (section 1). No behaviour change for anyone used to TAB+F2.
-2. Subsume, once `[BINDS]` works: the `DEBUG_*` entries leave `[KEYS]`, the `eKeyAction` enum and `keys.md`, and the shipped `settings.ini` gets the default `[BINDS]` above. Debug mode is the guard (section 5). The "hold TAB" requirement goes away, because `Tab` is not a modifier token in the `[KEYS]` format; in debug mode a plain F2 then wins the mission. If that is too easy to hit, use `Ctrl,F2` style defaults instead.
+1. Complement: commands and `DEBUG_*` keys call the same methods (section 1). No behaviour change.
+2. Subsume, once `[BINDS]` works: the `DEBUG_*` entries leave `[KEYS]`, the `eKeyAction` enum and `keys.md`, and the shipped `settings.ini` gets the default `[BINDS]` above (same keys). Debug mode is the guard (section 5). The "TAB held" check before `cGamePlaying::onKeyDownDebugMode()` can then go, because `Tab` is part of each binding.
 
 ### 4. First commands
 
@@ -123,7 +137,7 @@ Unit names come from `cIniUtils::getUnitTypeFromString()`, which already accepts
 
 **Argument order.** The task listed `credits <player> <n>` and `spawn <unit> <player>`. The proposal puts the player **last and optional** everywhere, defaulting to `me`, so `credits 5000` and `spawn quad` cover the common case. (Open question 4.)
 
-Later, without design work: `reveal` (F5), `player <n>` (switch control, 0 to 3 keys), `killcarryalls` (F6), `shroud` (Ctrl+F4), toggles for the debug flags in `cGameSettings`, and read-only info commands such as `status` (credits, power, unit counts per player), which do not need debug mode.
+Later, without design work: `reveal` (F5), `killcarryalls` (F6), `clearshroud` (clear shroud around the mouse cell), toggles for the debug flags in `cGameSettings`, and read-only info commands such as `status` (credits, power, unit counts per player), which do not need debug mode.
 
 ### 4b. More commands (Stefan, 2026-10-22)
 
@@ -147,7 +161,7 @@ Side note: `keys.md` describes TAB as "Cycle debug visualization mode", but in t
 Decided by Stefan (2026-10-22): debug mode is the gate, and it can be turned on and off during the game from the console.
 
 - New command `debug on|off` (also `debug 1|0`; without argument it prints the current state). It is not a cheat command itself, so it always works. `-debug` on the command line still turns it on at startup.
-- Every command has `isCheat`. A cheat command only runs when **debug mode is on**. Otherwise the console prints "Debug mode is off (type: debug on)." Non-cheat commands (`help`, `echo`, `debug`, `alias`, `bind`, `unbind`, info commands) always work.
+- Every command has `isCheat`. A cheat command only runs when **debug mode is on**. Otherwise the console prints "Debug mode is off (type: debug on)." Non-cheat commands (`help`, `echo`, `debug`, `bind`, `unbind`, info commands) always work.
 - `Alt+C` (`TOGGLE_CHEAT`) only works in debug mode. Cheat mode stays what it is today (short build times) and is no longer the gate for commands: one switch to remember.
 - `debug off` also turns cheat mode off, so nothing keeps cheating while debug is off.
 - A bound key that runs a cheat command follows the same check, so `bind F2 win` does nothing while debug mode is off.
@@ -184,12 +198,12 @@ Note: for a typed command the mouse cell is wherever the pointer rests while typ
 ## Suggested tickets
 
 1. [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632): command registry, tokenizer, debug gate (`debug on|off`), targeting, and the first commands (`help`, `win`, `lose`, `credits`, `spawn`, `damage`, `kill`), sharing code with the debug keys. Removes the dead `cGame::onKeyDownDebugMode()`.
-2. `speed`, `volume`, `view`, `shroud`, `grid` (section 4b): small, can follow #1632 directly. `ai pause|resume` as its own ticket (needs a runtime flag).
-3. `[BINDS]` in `settings.ini` (with the `cSection` accessor), `bind`, `unbind`, `alias`; `TOGGLE_CONSOLE` in `[KEYS]`/`keys.md`; `console.md`.
+2. `speed`, `volume`, `view`, `shroud`, `grid`, `reveal`, `killcarryalls`, `clearshroud` (sections 4 and 4b): small, can follow #1632 directly. `ai pause|resume` as its own ticket (needs a runtime flag).
+3. `[BINDS]` in `settings.ini` (with the `cSection` accessor), `bind`, `unbind`; `TOGGLE_CONSOLE` in `[KEYS]`/`keys.md`; `console.md`.
 4. (after 3) `DEBUG_*` actions leave `[KEYS]`; the debug features ship as default `[BINDS]` entries.
 5. (separate, #673) a console scrollback, so output does not only go to the notification area.
 
-Unit tests (Catch2): the tokenizer (quotes, `;`), the `[BINDS]` line parsing, alias expansion with the depth limit, and player/unit name resolution are pure logic and fit in `tests/` without SDL.
+Unit tests (Catch2): the tokenizer (quotes, `;`), the `[BINDS]` line parsing, and player/unit name resolution are pure logic and fit in `tests/` without SDL.
 
 ## Open questions for Stefan
 
@@ -201,4 +215,3 @@ Unit tests (Catch2): the tokenizer (quotes, `;`), the `[BINDS]` line parsing, al
 6. ~~**Debug keys.**~~ Answered 2026-10-22: yes, debug features run through commands bound to keys in a text file (section 4b).
 7. **Debug mode across missions.** Cheat mode resets when going to the menu or a briefing. Should a debug mode turned on with `debug on` reset there too (proposal: no, it stays on until `debug off`; `-debug` behaves the same today)?
 8. ~~**Where binds live.**~~ Answered 2026-10-22: a `[BINDS]` section in `settings.ini`, no extra file (section 3).
-9. **Aliases in `settings.ini`?** With no extra file, aliases are console-only (lost on restart) unless they get an `[ALIASES]` section (`rich=credits 10000; echo kaching`). Proposal: add `[ALIASES]` in the same change as `[BINDS]`, so a bind can call a multi-step alias. Or drop aliases until someone needs them?
