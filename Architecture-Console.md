@@ -22,7 +22,7 @@ The parser has no access to the game, and there is no scrollback: all output goe
 | Switch | How it is turned on | What it does |
 |---|---|---|
 | Debug mode (`cGameSettings::isDebugMode()`) | only with the `-debug` command line argument, fixed for the whole run | debug drawing, extra logging, and the debug keys below |
-| Cheat mode (`cGameSettings::isCheatMode()`) | `Alt+C` (`TOGGLE_CHEAT`), any time, also without `-debug` | short build times (`cItemBuilder.cpp:110`, `cInfoContextCreator.cpp`); reset to off when going to the main menu or a briefing (`cGame_logic.cpp:952`, `:1014`) |
+| Cheat mode (`cGameSettings::isCheatMode()`) | `Alt+C` (`TOGGLE_CHEAT`), any time, also without `-debug` (proposal: debug mode only, section 5) | short build times (`cItemBuilder.cpp:110`, `cInfoContextCreator.cpp`); reset to off when going to the main menu or a briefing (`cGame_logic.cpp:952`, `:1014`) |
 
 **Debug keys.** The live handler is `cGamePlaying::onKeyDownDebugMode()` (`src/gamestates/cGamePlaying.cpp:647`). It only runs with `-debug` **and while TAB is held** (`cGamePlaying.cpp:469`). All keys are `DEBUG_*` actions in `settings.ini` `[KEYS]`, so they can be remapped:
 
@@ -54,7 +54,7 @@ struct ConsoleCommand {
     std::string name;          // "credits"
     std::string usage;         // "credits <amount> [player]"
     std::string help;          // one line for `help`
-    bool isCheat;              // needs cheat mode, see section 5
+    bool isCheat;              // needs debug mode, see section 5
     bool needsGamePlaying;     // only during a mission/skirmish
     std::function<void(const ConsoleArgs&, ConsoleOutput&)> handler;
 };
@@ -91,7 +91,7 @@ Quake rules, which every `.cfg` user knows:
 
 **Debug keys, subsume or complement?** Recommendation, in two steps:
 1. Complement: commands and `DEBUG_*` keys call the same methods (section 1). No behaviour change for anyone used to TAB+F2.
-2. Subsume, once `bind` works: the `DEBUG_*` entries leave `settings.ini`, the `eKeyAction` enum and `keys.md`, and a shipped `debug.cfg` holds the defaults (`bind F2 win`, `bind Shift,F4 kill`, ...). Run it with `exec debug.cfg`. The TAB requirement then disappears; cheat mode is the guard instead (section 5).
+2. Subsume, once `bind` works: the `DEBUG_*` entries leave `settings.ini`, the `eKeyAction` enum and `keys.md`, and a shipped `debug.cfg` holds the defaults (`bind F2 win`, `bind Shift,F4 kill`, ...). Run it with `exec debug.cfg`. The TAB requirement then disappears; debug mode is the guard instead (section 5).
 
 ### 4. First commands
 
@@ -109,19 +109,25 @@ Unit names come from `cIniUtils::getUnitTypeFromString()`, which already accepts
 
 **Argument order.** The task listed `credits <player> <n>` and `spawn <unit> <player>`. The proposal puts the player **last and optional** everywhere, defaulting to `me`, so `credits 5000` and `spawn quad` cover the common case. (Open question 4.)
 
-Later, without design work: `reveal` (F5), `player <n>` (switch control, 0 to 3 keys), `killcarryalls` (F6), `shroud` (Ctrl+F4), toggles for the debug flags in `cGameSettings`, and read-only info commands such as `status` (credits, power, unit counts per player), which do not need cheat mode.
+Later, without design work: `reveal` (F5), `player <n>` (switch control, 0 to 3 keys), `killcarryalls` (F6), `shroud` (Ctrl+F4), toggles for the debug flags in `cGameSettings`, and read-only info commands such as `status` (credits, power, unit counts per player), which do not need debug mode.
 
-### 5. Gate: cheat mode
+### 5. Gate: debug mode, switchable in game
 
-Proposal: every command has `isCheat`. A cheat command only runs when **cheat mode is on**. Otherwise the console prints "Cheats are off (Alt+C)." Non-cheat commands (`help`, `echo`, `alias`, `bind`, `exec`, info commands) always work, so `console.cfg` can load at startup.
+Decided by Stefan (2026-10-22): debug mode is the gate, and it can be turned on and off during the game from the console.
 
-Why cheat mode and not debug mode:
-- debug mode is a startup flag; it also turns on debug drawing and logging, which you do not always want while testing a cheat;
-- cheat mode is already the in-game switch for "this is not a fair game": it shows a notification when toggled and is reset when going to the menu or a briefing, so it cannot leak into the next mission (the problem of the closed #1103).
+- New command `debug on|off` (also `debug 1|0`; without argument it prints the current state). It is not a cheat command itself, so it always works. `-debug` on the command line still turns it on at startup.
+- Every command has `isCheat`. A cheat command only runs when **debug mode is on**. Otherwise the console prints "Debug mode is off (type: debug on)." Non-cheat commands (`help`, `echo`, `debug`, `alias`, `bind`, `exec`, info commands) always work, so `console.cfg` can load at startup.
+- `Alt+C` (`TOGGLE_CHEAT`) only works in debug mode. Cheat mode stays what it is today (short build times) and is no longer the gate for commands: one switch to remember.
+- `debug off` also turns cheat mode off, so nothing keeps cheating while debug is off.
+- A bound key that runs a cheat command follows the same check, so `bind F2 win` does nothing while debug mode is off.
 
-The weak spot: `Alt+C` works for every player, without `-debug`. If cheats must be truly unreachable in normal play, `TOGGLE_CHEAT` should require `-debug` (as #188 once asked for keys). (Open question 1.)
+What switching at runtime touches:
+- `cGameSettings::m_debugMode` (written by `cGame`, a friend of `cGameSettings`; today only set once at `cGame_logic.cpp:240`);
+- the logger's own copy, `Logger::g_loggerInstance->setDebug()` (`cGame_logic.cpp:554`), so debug logging follows the switch;
+- nothing else: the debug drawing and the `DEBUG_*` keys read `isDebugMode()` live. The keys still need TAB held.
+- A notification "Debug mode on/off" like the one for cheat mode.
 
-A bound key that runs a cheat command follows the same check, so `bind F2 win` does nothing while cheat mode is off.
+This is a deliberate step, not a lock: anyone who opens the console can type `debug on`. That is the intent (as with Quake's `sv_cheats 1`); normal play is protected because nobody ends up in debug mode by accident.
 
 ### 6. Targeting
 
@@ -146,7 +152,7 @@ Note: for a typed command the mouse cell is wherever the pointer rests while typ
 
 ## Suggested tickets
 
-1. [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632): command registry, tokenizer, cheat gate, targeting, and the first commands (`help`, `win`, `lose`, `credits`, `spawn`, `damage`, `kill`), sharing code with the debug keys. Removes the dead `cGame::onKeyDownDebugMode()`.
+1. [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632): command registry, tokenizer, debug gate (`debug on|off`), targeting, and the first commands (`help`, `win`, `lose`, `credits`, `spawn`, `damage`, `kill`), sharing code with the debug keys. Removes the dead `cGame::onKeyDownDebugMode()`.
 2. (after the open questions) `console.cfg` with `exec`, `alias`, `bind`, `unbind`; `TOGGLE_CONSOLE` in `settings.ini`/`keys.md`; `console.md`.
 3. (after 2) debug keys move from `settings.ini` to a shipped `debug.cfg`.
 4. (separate, #673) a console scrollback, so output does not only go to the notification area.
@@ -155,9 +161,10 @@ Unit tests (Catch2): the tokenizer (quotes, `;`, comments), alias expansion with
 
 ## Open questions for Stefan
 
-1. **Gate strength.** Is cheat mode (`Alt+C`, available to every player) enough as the gate, or should `Alt+C` (and so all cheat commands) require `-debug`?
+1. ~~**Gate strength.**~~ Answered 2026-10-22: debug mode is the gate, switchable with `debug on|off`, and `Alt+C` requires debug mode (section 5).
 2. **Targeting.** Option C (selection, then the thing under the cursor, else an error), or B (selection only, error when nothing is selected)?
 3. **Bind versus `settings.ini`.** When a key has both a `bind` and a `settings.ini` action: bind wins with a warning (proposal), or refuse the bind?
 4. **Argument order.** Player last and optional (`credits 5000 [player]`, proposal), or player first as in the original list (`credits <player> <n>`)?
 5. **`lose <player>` for an AI.** Destroy everything that player owns (proposal), or is "lose" only meant for the human player?
 6. **Debug keys.** Fine to eventually move the `DEBUG_*` keys out of `settings.ini` into a `debug.cfg` (step 2 of section 3), or should they stay as remappable actions?
+7. **Debug mode across missions.** Cheat mode resets when going to the menu or a briefing. Should a debug mode turned on with `debug on` reset there too (proposal: no, it stays on until `debug off`; `-debug` behaves the same today)?
