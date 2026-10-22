@@ -108,7 +108,7 @@ These are exactly the #1534 `DEBUG_*` keys, so nothing changes for anyone who le
 - **Matching**: binds use the same `cKeyBindings::matches()` as actions. Since #1534 a modifier that is held but not required blocks the match, so `Shift,Tab,F2` does not fire on Alt+F2 and a plain `F2` bind would not fire while Tab is held.
 - **Runtime**: binds fire when the key is pressed while the console is closed. The command goes through the registry, so the debug gate (section 5) applies: `F2=win` does nothing while debug mode is off.
 - **`bind` / `unbind` commands**: change binds for the current session only. The game never writes `settings.ini` (#729), so a bind that should stay goes in the file.
-- **No aliases** (Stefan, 2026-10-22). An alias is only a reusable name for a command list, and a bind can already hold `cmd1; cmd2`. Can be added later if typing the same list in the console gets tedious.
+- **Aliases** come later, in their own follow-up (section 3b), not in the first work.
 
 **Relation to `[KEYS]` and `keys.md`:**
 - `[KEYS]` stays the place for the named game controls (`eKeyAction`): scrolling, groups, repair, and so on.
@@ -120,6 +120,28 @@ These are exactly the #1534 `DEBUG_*` keys, so nothing changes for anyone who le
 **Debug keys, subsume or complement?** In two steps:
 1. Complement: commands and `DEBUG_*` keys call the same methods (section 1). No behaviour change.
 2. Subsume, once `[BINDS]` works: the `DEBUG_*` entries leave `[KEYS]`, the `eKeyAction` enum and `keys.md`, and the shipped `settings.ini` gets the default `[BINDS]` above (same keys). Debug mode is the guard (section 5). The "TAB held" check before `cGamePlaying::onKeyDownDebugMode()` can then go, because `Tab` is part of each binding.
+
+### 3b. Aliases in `settings.ini` (later follow-up)
+
+Stefan (2026-10-22): a good idea, but separate from the first work ([#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632)) and after `[BINDS]`.
+
+An alias is a reusable name for a command list. It differs from a bind in what triggers it: a bind attaches commands to a **key**, an alias attaches them to a **new command name**, which you can then type, use in a bind, or use in another alias.
+
+```ini
+[ALIASES]
+# <name>=<commands>
+rich=credits 10000; echo kaching
+army=spawn "siege tank" me 5; spawn launcher me 3
+
+[BINDS]
+Shift,Tab,F11=army
+```
+
+- Loaded at startup like `[BINDS]` (same `cSection` accessor). An `alias <name> "<commands>"` console command adds one for the session only (the game never writes `settings.ini`).
+- An alias may not shadow a built-in command (logged and skipped).
+- Expansion has a depth limit (for example 8), so `a=b` plus `b=a` prints an error instead of hanging.
+- The registry resolves aliases before commands; the debug gate applies to each expanded command, so an alias of cheats does nothing while debug mode is off.
+- Catch2 tests: expansion, the depth limit, shadowing.
 
 ### 4. First commands
 
@@ -201,9 +223,10 @@ Note: for a typed command the mouse cell is wherever the pointer rests while typ
 2. `speed`, `volume`, `view`, `shroud`, `grid`, `reveal`, `killcarryalls`, `clearshroud` (sections 4 and 4b): small, can follow #1632 directly. `ai pause|resume` as its own ticket (needs a runtime flag).
 3. `[BINDS]` in `settings.ini` (with the `cSection` accessor), `bind`, `unbind`; `TOGGLE_CONSOLE` in `[KEYS]`/`keys.md`; `console.md`.
 4. (after 3) `DEBUG_*` actions leave `[KEYS]`; the debug features ship as default `[BINDS]` entries.
+4b. (after 3) `[ALIASES]` section and `alias` command (section 3b).
 5. (separate, #673) a console scrollback, so output does not only go to the notification area.
 
-Unit tests (Catch2): the tokenizer (quotes, `;`), the `[BINDS]` line parsing, and player/unit name resolution are pure logic and fit in `tests/` without SDL.
+Unit tests (Catch2): the tokenizer (quotes, `;`), the `[BINDS]` line parsing, alias expansion (section 3b), and player/unit name resolution are pure logic and fit in `tests/` without SDL.
 
 ## Open questions for Stefan
 
