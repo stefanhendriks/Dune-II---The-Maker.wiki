@@ -147,13 +147,28 @@ Shift,Tab,F11=army
 
 | Command | Does | Replaces |
 |---|---|---|
-| `help [command]` | list commands, or show the usage of one | today's `help` |
+| `help [command]` | list every command the player can run, with the key that runs it; or the usage of one command (see below) | today's `help` |
 | `win` | mission won | F2 |
 | `lose [player]` | without argument: mission lost. With an AI player: destroy all units and structures of that player, so the normal win/lose check decides what happens next | F3 |
 | `credits <amount> [player]` | set credits; `+500` / `-500` adds or subtracts | F4 |
 | `spawn <unit> [player] [count]` | create units at the mouse cell; when the mouse is not on the map, at the player's focus cell (the cell `H` centres on) | F8, F9 |
 | `damage [amount]` | damage the targets (section 6) by `amount`; without amount: down to 25 HP like today | Shift+F5 |
 | `kill` | destroy the targets | Shift+F4 |
+
+**`help` lists everything you can execute** (Stefan, 2026-10-22). `help` without argument prints one line per command, with its usage and the key bound to it, so the player sees both what can be typed and what can be pressed:
+
+```
+win                         [Shift+Tab+F2]
+credits <amount> [player]   [Shift+Tab+F4]
+spawn <unit> [player] [count]  [Shift+Tab+F8: spawn ornithopter]
+debug on|off
+```
+
+- In [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632) the key comes from the `DEBUG_*` action that shares the command's method (section 1); once `[BINDS]` exists, from the binds (a bind with arguments shows its full command string, as in the `spawn` line). Every bind whose command is not a registered command name (later: aliases) is listed too, so no bound key is missing.
+- The key text needs a small helper that turns an `s_KeyBinding` into `Shift+Tab+F2`; `cKeyBindings::checkForClashes()` already builds that string for its log line and can share it.
+- Cheat commands are listed always, marked `(debug)` while debug mode is off, so the player knows they exist and how to enable them.
+- `help <command>` prints the one line help text plus usage.
+- Output limit: everything goes to the notification area today. It has no maximum, stacks lines 20 px apart, and re-sorts on every add with `std::sort` on the timer, which is not stable: lines added in the same tick can come out in random order. `help` needs either `std::stable_sort` there or a scrollback (#673); with about 15 commands the list also fills most of a 768 px high screen. Proposal for #1632: switch to `std::stable_sort` and keep the list short (group the `view 0..3`-style binds on one line); the scrollback stays a separate ticket.
 
 Unit names come from `cIniUtils::getUnitTypeFromString()`, which already accepts the scenario names case insensitively (`quad`, `trike`, `siegetank`, `sonictank`, `raider`, `ornithopter`, `sandworm`, ...). Names with a space need quotes (`"siege tank"`). An unknown name prints the error plus a hint to run `help spawn`. `spawn sandworm` defaults to the worm player (6), like F9.
 
