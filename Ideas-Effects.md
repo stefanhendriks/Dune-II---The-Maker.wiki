@@ -6,7 +6,7 @@ Back to [Ideas](Ideas)
 
 Let the screen shake a bit when a sandworm eats a unit. Needs testing first to see how it looks. The screen shake system (`cScreenShake`) already exists, so this is mostly tuning.
 
-Related open ticket: [#258](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/258) the eaten unit should stay visible for a while and disappear into the worm's mouth.
+Related: [Sandworm swallows a unit slowly](#sandworm-swallows-a-unit-slowly).
 
 ## Wrecks and dead bodies stay longer
 
@@ -43,3 +43,14 @@ Let wheeled units (Trike, Quad, and maybe the Harvester and MCV) wobble a little
 The map ends with sharp edges and corners. Instead, let it fade to black: render the outermost border and draw a special "fade to black" tile on top of it (not fog of war). Purely visual, units can't drive onto these cells, so the fade has to be short.
 
 Today the outer border cells are simply not drawn (`cMapDrawer.cpp`, the "skip outer border cells" check around line 189), which gives the hard edge.
+
+## Sandworm swallows a unit slowly
+
+*Originally [#258](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/258) (2021), see the [tweet](https://twitter.com/dune2themaker/status/1433353251508924418).*
+
+Today an eaten unit disappears at once. Instead:
+- the sandworm starts eating, more slowly;
+- the unit stays visible and quickly shrinks, as if it goes into the worm's mouth;
+- the worm's animation continues, and maybe the worm looks bigger while eating.
+
+Fits together with the screen shake above.

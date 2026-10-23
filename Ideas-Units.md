@@ -52,3 +52,11 @@ D2TM has two-shot units too (`fireTwice` in the unit info, e.g. Quad, Launcher, 
 In Dune 2, when a player-controlled ground unit is destroyed, its reveal range jumps to the maximum and the unrevealed territory around it gets revealed. A last look around before it goes, so losing a scout still tells you something.
 
 D2TM clears shroud with the unit's `sight` while it moves (`cMap::clearShroud()`); `cUnit::die()` does no extra reveal today. Like the split attack above, this fits a possible "Dune 2 mode".
+
+## Ctrl+click lets harvesters squish infantry
+
+*Originally [#268](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/268) (2021).*
+
+A Ctrl+click (force attack) on an infantry unit with harvesters selected could make them drive over it, as a cheap way to defend against infantry. Today the selected-units mouse state does not let harvesters attack at all (`cMouseUnitsSelectedState.cpp:297`, "don't try to attack with harvesters"), while the AI already moves squishing units onto infantry it wants to attack (`cUnit.cpp:949`).
+
+Related open tickets: [#685](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/685) infantry and crushing, [#680](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/680) harvester defence.

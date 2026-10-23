@@ -22,3 +22,11 @@ Related: [Dune 2 unit modes](Ideas-Units#dune-2-unit-modes) (Area Guard, Ambush,
 Status of the pieces:
 - The mission kind exists (`PLAYERBRAINMISSION_KIND_HARASS`) but has no implementation (`cPlayerBrainMission.cpp`, the `// TODO` around line 84) and no brain creates it.
 - The reaction largely exists: `cRespondToThreatAction` sends an idle harvester under attack back to a refinery (or retreats it to the base) and orders other units to engage the attacker. Used by both the campaign and skirmish brains.
+
+## Skirmish AI focuses more on its economy early
+
+*Originally [#254](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/254) (2021).*
+
+The skirmish AI should build more harvesters at the start, so it has enough credits later in the game.
+
+Today `cPlayerBrainSkirmish` builds no extra units at all, harvesters included, before `m_TIMER_mayBuildAdditionalUnits` runs out (`MOMENT_PRODUCE_ADDITIONAL_UNITS = 1800`, about 3 minutes, `cPlayerBrainSkirmish.h:50`). After that, a harvester is just one random roll next to the combat units. Possible direction: a separate, earlier timer for harvesters and carry-alls up to `m_idealHarvesterCount` / `m_idealCarryallCount`, let a bad economy skip the timer, and give harvesters priority while the AI is below the ideal count. Details in the ticket comments.
