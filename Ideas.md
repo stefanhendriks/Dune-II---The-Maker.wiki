@@ -18,7 +18,7 @@ How this section works:
 | Gameplay | [Multiplayer and alliances](Ideas-Multiplayer) | [#179](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/179), [#140](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/140) |
 | Gameplay | [Structures](Ideas-Structures) | [#154](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/154), [#250](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/250), [#295](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/295) |
 | Gameplay | [AI](Ideas-AI) | [#197](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/197), [#206](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/206), [#254](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/254) |
-| Modding | [Modding](Ideas-Modding) | [#78](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/78), [#80](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/80), [#82](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/82), [#183](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/183) |
+| Modding | [Modding](Ideas-Modding) | [#78](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/78), [#80](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/80), [#82](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/82), [#183](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/183), [#1387](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1387) (map loading) |
 | Community | [Community](Ideas-Community) | [#222](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/222) |
 
 ## Possible next steps
