@@ -44,18 +44,29 @@ Related: what happens after the last mission ([#131](https://github.com/stefanhe
 Goal: D2TM can play any map, from any of three sources, and all of them end up in the same place.
 
 ```
-OG Dune 2  SCENxNNN.INI ──┐                ┌─> Dune 2 scenario converter ──┐
-D2TM       D2TMSCEN.INI ──┤                │                               │
-           SKIRMISHMAP.INI┼─> Map dispatcher ─> D2TM scenario/skirmish loader ─> D2TM internal map data
-Dune Legacy skirmish .ini ┘                │                               │
-                                           └─> Dune Legacy converter ──────┘
+OG Dune 2  SCENxNNN.INI ─────────┐             ┌─> Dune 2 scenario reader ───────┐
+D2TM       D2TMSCEN.INI ─────────┤             │                                 │
+           SKIRMISHMAP.INI ──────┼─> Map reader dispatcher ─> D2TM scenario/skirmish reader ─> PreviewMap ─> Playing the game
+Dune Legacy LEGACY-SKIRMISH.INI ─┘             │                                 │
+                                               └─> Dune Legacy reader ───────────┘
 ```
 
-- **Map dispatcher:** decides what kind of file it is and which reader to use. It only needs to peek at the file, for example a D2TM version key, a `Version` key (Dune Legacy maps have one), a `[SKIRMISH]` section, or else the Dune 2 layout (`[BASIC]`, `[MAP]` with `Seed`).
-- **Dune 2 scenario converter:** reads original Dune 2 scenarios as they are. Every Dune 2 map ever made should convert, so it must accept the original format without changes, and be lenient (case, unknown sections and keys).
-- **D2TM scenario/skirmish loader:** reads D2TM's own format. **D2TM maps get versions**, so the loader reads a version key first and can support older versions, and the format can change over time (for example an explicit `[PLAYERS]` list) without breaking old maps.
-- **Dune Legacy converter:** reads Dune Legacy skirmish maps, which have versions of their own. See also [#1079](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1079) (Dune Legacy maps in the editor).
-- **D2TM internal map data:** one plain data structure in code: size, terrain, players (house, credits, brain, quota), units, structures, reinforcements, spice fields and blooms, briefing info. One separate step applies it to the game (creates the map, players, units). Because readers only produce data, they can be unit tested (Catch2) without a game or SDL window.
+The same flow in words (from the renewed diagram of the architecture session):
+1. **Inputs:** an original Dune 2 map (`SCENxNNN.INI`), D2TM campaign and skirmish maps (`D2TMSCEN.INI`, `SKIRMISHMAP.INI`), and Dune Legacy skirmish maps (`LEGACY-SKIRMISH.INI`).
+2. **Map reader dispatcher:** decides what kind of file it is and which reader to use.
+3. **Readers:** Dune 2 scenario reader, D2TM scenario/skirmish map reader, Dune Legacy reader.
+4. **Output:** every reader produces the same thing, the D2TM internal map data structure, `PreviewMap` (`s_PreviewMap` in `src/gameobjects/map/cPreviewMaps.h` already exists, see below).
+5. **Playing the game** starts from that `PreviewMap`.
+
+Two notes from the diagram:
+- **All maps we play should come from a `PreviewMap`.** Campaign, skirmish and any other map go through the same route. This implies refactoring so that any game can start from a `PreviewMap`, which today only skirmish maps do.
+- **Idea:** start the game with a command line argument `-map <fileName>`, so any supported map file can be played directly (handy for testing and for map makers).
+
+- **Map reader dispatcher:** decides what kind of file it is and which reader to use. It only needs to peek at the file, for example a D2TM version key, a `Version` key (Dune Legacy maps have one), a `[SKIRMISH]` section, or else the Dune 2 layout (`[BASIC]`, `[MAP]` with `Seed`).
+- **Dune 2 scenario reader:** reads original Dune 2 scenarios as they are. Any original Dune 2 scenario converts, so every Dune 2 map ever made is supported; so it must accept the original format without changes, and be lenient (case, unknown sections and keys).
+- **D2TM scenario/skirmish reader:** reads D2TM's own format. **D2TM maps get versions**, so the reader reads a version key first and can support older versions, and the format can change over time (for example an explicit `[PLAYERS]` list) without breaking old maps.
+- **Dune Legacy reader:** reads Dune Legacy skirmish maps, which have versions of their own. See also [#1079](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1079) (Dune Legacy maps in the editor).
+- **D2TM internal map data (`PreviewMap`):** one plain data structure in code: size, terrain, players (house, credits, brain, quota), units, structures, reinforcements, spice fields and blooms, briefing info. One separate step applies it to the game (creates the map, players, units). Because readers only produce data, they can be unit tested (Catch2) without a game or SDL window.
 
 Where things are today (master, 2026-10):
 - The campaign files (`campaign/maps/scen*.ini`) are in the **original Dune 2 format**. `cIni::loadScenario()` (`src/utils/ini.cpp`) reads them with a hand-written parser and creates players, units and structures straight away. There is no internal map data step. The terrain comes from the Dune 2 seed generator (`cIni::INI_Load_seed`).
