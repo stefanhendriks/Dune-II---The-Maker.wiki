@@ -2,11 +2,11 @@ Back to [Architecture](Architecture)
 
 Origin: [#734](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/734) (Quake style console to manipulate game state). Related: [#673](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/673) (in-game chatbox, which holds the status of the current console), [#188](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/188) (closed: cheat and debug keys only with `-debug`), [#729](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/729) (the game never writes `settings.ini`).
 
-Status: **design proposal, not a committed spec.** No code yet. First ticket: [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632) (command registry and the first cheat commands). Open questions for Stefan are at the bottom.
+Status: **idea and design phase, not a committed spec.** Reworked 2026-10-24 (Stefan): every console command starts with `/`, typing `/` shows auto-completion suggestions, and `/help` lists all known commands and key bindings. No code yet. First ticket: [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632) (command registry and the first cheat commands). Open questions for Stefan are at the bottom.
 
 ## Goal
 
-A console in the style of Quake and Half-Life: type a command and something happens in the game. Commands can be bound to a key in `settings.ini` (a `[BINDS]` section, no extra file). The first commands are cheats for testing (`win`, `lose`, `credits`, `spawn`, `damage`), so they must not be usable in normal play.
+A console in the style of Quake and Half-Life: type a command and something happens in the game. Every command starts with `/` (as in most game chats), and the console helps you find them: typing `/` opens a list of suggestions, and `/help` prints everything that can be typed or pressed. Commands can be bound to a key in `settings.ini` (a `[BINDS]` section, no extra file). The first commands are cheats for testing (`win`, `lose`, `credits`, `spawn`, `damage`), so they must not be usable in normal play.
 
 ## What exists today (master `0f4ddf27`)
 
@@ -70,11 +70,27 @@ struct ConsoleCommand {
 
 ### 2. Syntax
 
-Quake rules, which every `.cfg` user knows:
-- tokens are separated by spaces; double quotes group a token: `bind Shift,Tab,F4 "credits 10000; echo kaching"`;
+**The `/` prefix (Stefan, 2026-10-24).** Every console command is preceded by `/`: `/credits 5000`, `/spawn quad`, `/help`.
+- Input that does not start with `/` is not a command. Today the console only echoes it to the notification area. Once the chatbox exists (#673), non-`/` text becomes a chat message, which is the reason for the prefix: one input line, no ambiguity. Until then the console answers with a hint ("Commands start with /, type /help").
+- The `/` is part of the typed line only. The registry stores names without it (`credits`), and `[BINDS]` / `[ALIASES]` values (section 3) are written without it, so `Shift,Tab,F4=credits 5000 all` stays as it is. A leading `/` in those values is accepted and ignored.
+- With `;` on one line, each command carries its own prefix when typed (`/credits 1000; /echo kaching`); the prefix is optional after the first `;` (open question 9).
+
+Further rules, Quake style, which every `.cfg` user knows:
+- tokens are separated by spaces; double quotes group a token: `/bind Shift,Tab,F4 "credits 10000; echo kaching"`;
 - `;` separates commands on one line;
 - `//` starts a comment (in files);
 - command names are case insensitive; arguments keep their case.
+
+### 2b. Auto-completion
+
+Typing `/` in the console shows suggestions (Stefan, 2026-10-24). The registry already knows every command name, usage and help line, so the suggestions come from it.
+
+- **Command names.** After `/`, a list of all registered commands that start with what has been typed so far (`/` shows all, `/cr` narrows to `credits`). Each entry shows the usage and the one line help. Cheat commands are shown while debug mode is off, marked `(debug)`, like in `/help`.
+- **Accepting.** `Tab` completes to the longest common prefix, or to the only match. Up and Down move through the list, Enter or `Tab` takes the highlighted entry. Escape closes the list but keeps the text.
+- **Arguments (second step).** After the command name, the same list can offer values the registry can enumerate: unit names for `/spawn`, `me`, `all`, `0` to `6` and house names for a player argument, `on` / `off` for `/debug`, and command names for `/help <command>`. Each command declares this with an optional "complete" callback next to its handler, so the first version can ship names only.
+- **Where it is drawn.** `GuiConsole` is a one line input at the bottom (`src/gui/GuiConsole.cpp`). The list is drawn above it, limited to about 8 rows with a "+N more" line, so it never covers more than a small part of the screen. It has no dependency on the notification area.
+- **Key clash to check.** Is `Tab` free while the console has focus? Tab is a modifier token for debug binds (#1534), but those are game keys and should not reach the console while it is open. The console must swallow its keys first (to verify in the design of the first ticket).
+- **Testing.** Matching is pure logic (prefix filter, common prefix, argument candidates) and fits in a Catch2 test without SDL.
 
 ### 3. Binds in `settings.ini`
 
@@ -147,7 +163,7 @@ Shift,Tab,F11=army
 
 | Command | Does | Replaces |
 |---|---|---|
-| `help [command]` | list every command the player can run, with the key that runs it; or the usage of one command (see below) | today's `help` |
+| `/help [command]` | list every known command and key binding; or the usage of one command (see below) | today's `help` |
 | `win` | mission won | F2 |
 | `lose [player]` | without argument: mission lost. With an AI player: destroy all units and structures of that player, so the normal win/lose check decides what happens next | F3 |
 | `credits <amount> [player]` | set credits; `+500` / `-500` adds or subtracts | F4 |
@@ -155,19 +171,19 @@ Shift,Tab,F11=army
 | `damage [amount]` | damage the targets (section 6) by `amount`; without amount: down to 25 HP like today | Shift+F5 |
 | `kill` | destroy the targets | Shift+F4 |
 
-**`help` lists everything you can execute** (Stefan, 2026-10-22). `help` without argument prints one line per command, with its usage and the key bound to it, so the player sees both what can be typed and what can be pressed:
+**`/help` lists everything you can execute** (Stefan, 2026-10-22; `/` prefix and "all known bindings" 2026-10-24). `/help` without argument prints one line per command, with its usage and the key bound to it, so the player sees both what can be typed and what can be pressed. Keys bound to something that is not a command name still get their own line, so no binding is missing from the list:
 
 ```
-win                         [Shift+Tab+F2]
-credits <amount> [player]   [Shift+Tab+F4]
-spawn <unit> [player] [count]  [Shift+Tab+F8: spawn ornithopter]
-debug on|off
+/win                         [Shift+Tab+F2]
+/credits <amount> [player]   [Shift+Tab+F4]
+/spawn <unit> [player] [count]  [Shift+Tab+F8: spawn ornithopter]
+/debug on|off
 ```
 
 - In [#1632](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1632) the key comes from the `DEBUG_*` action that shares the command's method (section 1); once `[BINDS]` exists, from the binds (a bind with arguments shows its full command string, as in the `spawn` line). Every bind whose command is not a registered command name (later: aliases) is listed too, so no bound key is missing.
 - The key text needs a small helper that turns an `s_KeyBinding` into `Shift+Tab+F2`; `cKeyBindings::checkForClashes()` already builds that string for its log line and can share it.
 - Cheat commands are listed always, marked `(debug)` while debug mode is off, so the player knows they exist and how to enable them.
-- `help <command>` prints the one line help text plus usage.
+- `/help <command>` prints the one line help text plus usage.
 - Output limit: everything goes to the notification area today. It has no maximum, stacks lines 20 px apart, and re-sorts on every add with `std::sort` on the timer, which is not stable: lines added in the same tick can come out in random order. `help` needs either `std::stable_sort` there or a scrollback (#673); with about 15 commands the list also fills most of a 768 px high screen. Proposal for #1632: switch to `std::stable_sort` and keep the list short (group the `view 0..3`-style binds on one line); the scrollback stays a separate ticket.
 
 Unit names come from `cIniUtils::getUnitTypeFromString()`, which already accepts the scenario names case insensitively (`quad`, `trike`, `siegetank`, `sonictank`, `raider`, `ornithopter`, `sandworm`, ...). Names with a space need quotes (`"siege tank"`). An unknown name prints the error plus a hint to run `help spawn`. `spawn sandworm` defaults to the worm player (6), like F9.
@@ -253,3 +269,6 @@ Unit tests (Catch2): the tokenizer (quotes, `;`), the `[BINDS]` line parsing, al
 6. ~~**Debug keys.**~~ Answered 2026-10-22: yes, debug features run through commands bound to keys in a text file (section 4b).
 7. **Debug mode across missions.** Cheat mode resets when going to the menu or a briefing. Should a debug mode turned on with `debug on` reset there too (proposal: no, it stays on until `debug off`; `-debug` behaves the same today)?
 8. ~~**Where binds live.**~~ Answered 2026-10-22: a `[BINDS]` section in `settings.ini`, no extra file (section 3).
+9. **Prefix after `;`.** On a line with several commands, must each one carry `/` (`/a; /b`), or only the first (`/a; b`, proposal: optional, both accepted)?
+10. **Text without `/`.** Hint only until the chatbox exists (proposal), or already send it as a chat message to the notification area?
+11. **Auto-completion scope.** Names only in the first version, with arguments (units, players) as a follow-up (proposal), or both at once?
