@@ -70,7 +70,7 @@ Keep the pools as `std::array` at a fixed engine maximum (for example 300 units)
 - Cons:
   - A command line flag can only lower the limit, never raise the maximum (by design, but it limits ad hoc experiments above the array size).
   - Structures still use the `MAX_STRUCTURES` macro in 15 files unless it is swapped for `cStructures::size()` (worth doing anyway).
-  - Skirmish has no scenario file for the limit; it needs a setup field or a `game.ini` default ([#1626](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1626)).
+  - Skirmish has no scenario file for the limit; it needs a setup field or a `game.ini` default ([#1626](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1626)). Yet on 2026 but in a near future we will have this possibility opened.
   - Per-frame scans stay as costly as today, so #1607 (running counts) remains useful but is not a prerequisite, because the maximum stays small.
 
 How it compares:
