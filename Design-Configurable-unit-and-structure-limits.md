@@ -58,34 +58,33 @@ Technically possible if the pool is rebuilt on every mission load, but it ties m
 
 ### E. Fixed array at the engine maximum, the scenario sets a lower limit
 
-Keep the pools as `std::array` at a fixed engine maximum (for example 300 units). The array size is the hard physical cap, chosen so the game never slows down; very large maps (512x512) are already heavy on the CPU, so a huge unit count is not a goal. The scenario (mission file) sets a lower limit, for example 50 units, which may never exceed the array size. The scenario defines the limit, not the program. In short: no runtime capacity, only the gameplay limit.
+Keep the pools as `std::array` at a fixed engine maximum (for example 300 units). The array size is the hard physical cap, chosen so the game never slows down; very large maps (512x512) are already heavy on the CPU, so a huge unit count is not a goal ("50.000 units for fun" is explicitly not wanted). The scenario (mission file) sets a lower limit, for example 50 units, which may never exceed the array size. The scenario defines the limit, not the program. The maximum is revisited with each yearly release, and raising it then is the intended way to change it. In short: no runtime capacity, only the gameplay limit.
 
 - Pros:
   - Smallest change: no `std::vector`, no pool construction after `applySettings()`, no pointer or lifetime questions.
-  - Performance is predictable and tested at one known size. No "50.000 units for fun" configuration can exist.
+  - The engine maximum is fixed on purpose: performance is predictable and tested at one known size, and no configuration can stress the CPU for no gain.
   - The scenario owns the design decision, which matches the existing `MaxUnit=` keys in 89 of the 92 campaign files.
   - Save games need no capacity field, the array size is a build constant.
   - Memory is constant and known.
+  - Solves the testing need of #1623: the test lowers the limit (for example to 25) in the scenario.
 - Cons:
-  - Raising the engine maximum still needs a recompile. For testing PR #1623 this is fine, because the test lowers the limit (for example to 25), which the scenario can do. It only stays awkward for tests that need more than the array size.
-  - No command line way to pick the maximum; a command line override can only lower the limit, never raise it.
+  - A command line flag can only lower the limit, never raise the maximum (by design, but it limits ad hoc experiments above the array size).
   - Structures still use the `MAX_STRUCTURES` macro in 15 files unless it is swapped for `cStructures::size()` (worth doing anyway).
   - Skirmish has no scenario file for the limit; it needs a setup field or a `game.ini` default ([#1626](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1626)).
-  - Per-frame scans stay as costly as today, so #1607 (running counts) remains useful but is not a prerequisite for large values.
+  - Per-frame scans stay as costly as today, so #1607 (running counts) remains useful but is not a prerequisite, because the maximum stays small.
 
 How it compares:
 
 | | A: CMake constant | B: runtime capacity (recommended) | E: fixed array, scenario limit |
 |---|---|---|---|
 | Change size | tiny | medium (vector, construction order) | small (parse one key, clamp) |
-| Recompile to change the maximum | yes | no | yes |
-| Recompile to change the mission limit | yes | no (with the gameplay limit) | no |
-| Can exceed the default maximum | after rebuild | yes, up to the bound | after rebuild |
+| Maximum | build constant | runtime value, up to a bound | fixed engine maximum, revisited each yearly release (intended) |
+| Mission limit without recompile | no | yes (with the gameplay limit) | yes |
 | Performance risk from large values | none | real, needs bounds and running counts | none by design |
 | Save game impact | none | capacity must be stored | none |
 | Solves the testing need of #1623 | no | yes | yes, by lowering the limit |
 
-E is the gameplay-limit half of the recommendation (PR 3 in the split below) done on its own. B adds the ability to raise the physical cap without a rebuild. If nobody needs a cap above the current array sizes, E is enough and B can be skipped; if modders or testers want more than 300 units, B is needed. Because the two share the same limit logic (scenario value, clamped to the capacity), starting with E does not block B later: the capacity just becomes a runtime value instead of a constant.
+E is the gameplay-limit half of the recommendation (PR 3 in the split below) done on its own. B adds the ability to change the physical cap without a rebuild; that only matters if a flexible maximum is wanted, which E deliberately does not. If the fixed maximum is the intended design, E is enough and B can be skipped. Starting with E does not block B later: the capacity would just become a runtime value instead of a constant.
 
 ## Where each value should come from
 
