@@ -11,3 +11,4 @@ How this section works:
 | [Build queues](Design-Build-queues) | [#672](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/672) | draft |
 | [AI](Design-AI) | [#199](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/199), [#203](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/203), [#205](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/205), [#1465](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1465) | open question |
 | [Balancing](Design-Balancing) | [#364](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/364) | open question (living page) |
+| [Downloadable content packs](Design-Downloadable-content-packs) | none yet | draft |
