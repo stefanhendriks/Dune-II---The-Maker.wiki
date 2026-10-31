@@ -12,3 +12,4 @@ How this section works:
 | [AI](Design-AI) | [#199](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/199), [#203](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/203), [#205](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/205), [#1465](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1465) | open question |
 | [Balancing](Design-Balancing) | [#364](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/364) | open question (living page) |
 | [Downloadable content packs](Design-Downloadable-content-packs) | none yet | draft |
+| [Configurable unit and structure limits](Design-Configurable-unit-and-structure-limits) | [#1428](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1428), [#1622](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1622), [#1607](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1607) | draft |
