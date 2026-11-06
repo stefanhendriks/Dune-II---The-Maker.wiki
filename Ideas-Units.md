@@ -29,6 +29,18 @@ Related open tickets: [#1219](https://github.com/stefanhendriks/Dune-II---The-Ma
 
 A Saboteur that attracts sandworms: risky to send over open sand, so getting it to its target (to infiltrate and detonate a structure) becomes a real decision. Today the sandworm brain (`cPlayerBrainSandworm`) just moves worms to random cells; an attraction would need a target preference there.
 
+## Sandworm variants
+
+*Originally [#342](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/342) (idea from Discord).*
+
+Let sandworms differ per worm: length (a different way of spawning the trail), aggressiveness (not hardcoded) and appetite.
+
+Today all worms are identical: `cPlayerBrainSandworm::think()` applies the same logic to every worm, and `D2TM_PARTICLE_WORMTRAIL` is spawned unconditionally on every move (`cUnit.cpp:1013`). No per-worm trait exists in `cUnit` or the unit info. Treat the traits as independent pieces:
+
+- Appetite: nearly free on top of [#343](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/343) (prefer spicy locations) and [#704](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/704) (blooms and worms).
+- Trail length: small, one call site plus a per-worm value.
+- Aggressiveness: bigger, the attack and eat triggers are hardcoded in several `isSandworm()` branches in `cUnit.cpp`; expose them as parameters read from the brain.
+
 ## Dune 2 unit modes
 
 *Originally [#185](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/185) (2020).*

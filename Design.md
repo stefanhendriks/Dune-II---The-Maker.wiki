@@ -13,3 +13,4 @@ How this section works:
 | [Balancing](Design-Balancing) | [#364](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/364) | open question (living page) |
 | [Downloadable content packs](Design-Downloadable-content-packs) | none yet | draft |
 | [Configurable unit and structure limits](Design-Configurable-unit-and-structure-limits) | [#1428](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1428), [#1622](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1622), [#1607](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1607) | draft |
+| [Carry-all pickup](Design-Carry-all-pickup) | [#319](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/319) | draft |
