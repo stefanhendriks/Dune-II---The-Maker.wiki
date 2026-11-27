@@ -21,7 +21,7 @@ Give players indirect control over carry-alls:
 - When a marker is destroyed, placing it again costs something (cool-down or credits).
 - Result: units can be moved over large distances, but only one or two at a time, never a whole army.
 
-Related open tickets: [#1219](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1219) starports as transport lanes, [#671](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/671) vehicle crews and transports, [#584](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/584) carry-all logic refactor.
+Related open tickets: [#1219](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1219) starports as transport lanes, [vehicle crews and transports](#vehicle-crews-and-transports) below, [#584](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/584) carry-all logic refactor.
 
 ## Saboteur attracts sandworms
 
@@ -72,3 +72,26 @@ D2TM clears shroud with the unit's `sight` while it moves (`cMap::clearShroud()`
 A Ctrl+click (force attack) on an infantry unit with harvesters selected could make them drive over it, as a cheap way to defend against infantry. Today the selected-units mouse state does not let harvesters attack at all (`cMouseUnitsSelectedState.cpp:297`, "don't try to attack with harvesters"), while the AI already moves squishing units onto infantry it wants to attack (`cUnit.cpp:949`).
 
 Related open tickets: [#685](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/685) infantry and crushing, [#680](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/680) harvester defence.
+
+## Fair unit cap, and water as a unit cap
+
+*Originally [#651](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/651) (2025).*
+
+**Fair cap.** Every player should be able to build the same maximum number of units. Today there is no per-player cap: all players share one pool of 300 unit slots (`cUnits::MAX_UNITS_CAPACITY`, `cUnits.h:70`), and `cUnits::isUnitLimitReached()` only says whether any slot is free. The player who builds fastest fills the pool, and everyone else is blocked. A fair cap would be a per-player count, checked where the global one is checked now (`cItemBuilder.cpp:203`, `cBuildingListDrawer.cpp:204`, `cPlayer.cpp:1402`). Unit caps could also be set per skirmish game, in the skirmish setup screen or as a recommended limit in the map file.
+
+**Water as food (optional, behind a feature flag).** Water becomes a resource that limits how many units a player can support. Off by default, switchable in `settings.ini` and on the command line. Ways to get water from windtraps:
+- A new power building (for example solar panels), so windtraps only collect water. Needs new building art, so less practical.
+- A mode toggle on a windtrap: select it and press a key. Power mode (default) gives power, water mode gives water (a higher unit cap) and no power. Water mode is something you switch on once your base is done and you want a bigger army.
+- An upgrade per windtrap that adds water on top of power. There is no system for upgrading single buildings yet.
+
+## Vehicle crews and transports
+
+*Originally [#671](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/671) (2025).*
+
+Vehicles need a crew, built together with the vehicle, so the player does not have to manage it. The mentat screen could show how many crew a unit needs.
+- **Crew losses:** when a vehicle takes damage there is a small chance a crew member is hurt or killed. That lowers the vehicle's efficiency: slower processing for a harvester, slower firing or turret turning for a combat unit.
+- **Survivors:** crew can survive the destruction of their vehicle and appear as infantry on a nearby cell. In Dune 2 a vehicle sometimes showed as a wreck for a few frames before exploding, and sometimes left an infantry unit behind.
+- **Abandon and capture:** crew can be ordered to abandon a badly damaged vehicle. Infantry can board an abandoned vehicle as its new crew, which brings it over to their side at its current health (so it needs a repair).
+- **Minimum and maximum crew:** a vehicle has a minimum crew and room for more. For example a Combat Tank needs 2 and holds 3, so it can carry one soldier or a spare crew member; a Harvester needs 4 and holds 8, so it can carry a small squad.
+
+Related: [Transport lanes](#transport-lanes) above, [#1219](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1219) starports as transport lanes.
