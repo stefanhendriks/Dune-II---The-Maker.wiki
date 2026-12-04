@@ -37,7 +37,7 @@ Let sandworms differ per worm: length (a different way of spawning the trail), a
 
 Today all worms are identical: `cPlayerBrainSandworm::think()` applies the same logic to every worm, and `D2TM_PARTICLE_WORMTRAIL` is spawned unconditionally on every move (`cUnit.cpp:1013`). No per-worm trait exists in `cUnit` or the unit info. Treat the traits as independent pieces:
 
-- Appetite: nearly free on top of [#343](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/343) (prefer spicy locations) and [#704](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/704) (blooms and worms).
+- Appetite: nearly free on top of [#343](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/343) (prefer spicy locations) and [blooms and worms](Ideas-Spice#spice-bloom-settings-and-worms) ([#704](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/704)).
 - Trail length: small, one call site plus a per-worm value.
 - Aggressiveness: bigger, the attack and eat triggers are hardcoded in several `isSandworm()` branches in `cUnit.cpp`; expose them as parameters read from the brain.
 
@@ -71,7 +71,7 @@ D2TM clears shroud with the unit's `sight` while it moves (`cMap::clearShroud()`
 
 A Ctrl+click (force attack) on an infantry unit with harvesters selected could make them drive over it, as a cheap way to defend against infantry. Today the selected-units mouse state does not let harvesters attack at all (`cMouseUnitsSelectedState.cpp:297`, "don't try to attack with harvesters"), while the AI already moves squishing units onto infantry it wants to attack (`cUnit.cpp:949`).
 
-Related open tickets: [#685](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/685) infantry and crushing, [#680](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/680) harvester defence.
+Related: [Infantry strike back when crushed](#infantry-strike-back-when-crushed). Open ticket: [#680](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/680) harvester defence.
 
 ## Fair unit cap, and water as a unit cap
 
@@ -95,3 +95,28 @@ Vehicles need a crew, built together with the vehicle, so the player does not ha
 - **Minimum and maximum crew:** a vehicle has a minimum crew and room for more. For example a Combat Tank needs 2 and holds 3, so it can carry one soldier or a spare crew member; a Harvester needs 4 and holds 8, so it can carry a small squad.
 
 Related: [Transport lanes](#transport-lanes) above, [#1219](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1219) starports as transport lanes.
+
+## Infantry strike back when crushed
+
+*Originally [#685](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/685).*
+
+Infantry are weak in most situations. Give them a bomb to defend against vehicles that crush them: on a crush there is a 50% chance the infantry uses it. Without a bomb, the infantry is crushed and the vehicle takes no damage. With a bomb, the vehicle takes damage based on the infantry type:
+
+| Infantry squad | Damage to the vehicle |
+|---|---|
+| Light Infantry | 10% |
+| Troopers | 20% |
+| Fremen, Sardaukar | 30% |
+| Saboteur | 100% |
+
+Single soldiers get no bomb, or half the damage of their squad. The goal: players use infantry more, and think twice before crushing it with expensive units.
+
+Implementation notes: a crush ends in `cUnit::die()` with `bSquish` set, where the crushing unit is known through `originId`. Chance and damage could be keys per unit type in `units.ini`, defaulting to 0. Dune 2 has no such mechanic, so it should be possible to turn it off.
+
+## Neutral units in rainbow colours
+
+*Originally [#710](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/710).*
+
+If units without a faction ever appear on the map, show them with armour that cycles through the colours of the rainbow.
+
+This needs a neutral owner first: every unit belongs to a player today. Unit sprites are recoloured per house, so cycling colours means a few precomputed variants or recolouring while the game runs.

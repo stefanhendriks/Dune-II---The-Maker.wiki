@@ -30,3 +30,14 @@ Open questions:
 - Lower fire rate and slower repair.
 
 Today: `cGunTurret::think_guard()` (`cGunTurret.cpp:222`) only checks the range and fog of war (`isVisible`), there is no line-of-sight check anywhere. Repair speed was already reduced in [#86](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/86). Note that the structure keys `FireRate`, `Range` and `Sight` in `game.ini` are currently not applied (see [#1387](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1387)), so tuning turrets through `game.ini` needs that fixed first. Balance in general: [Balancing](Design-Balancing).
+
+## Supplies between primary and secondary factories
+
+*Originally [#706](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/706).*
+
+- Every factory produces supply boxes that are shipped to the primary factory of the same type, by Carry-all or Frigate, automatically.
+- Each delivered shipment lowers the cost and/or build time of units.
+- The shipments can be shot down by Troopers and Ornithopters.
+- Either player can salvage the dropped supplies for a small credit bonus.
+
+Today a primary factory per structure type already exists (key `P`, `cPlayer::getPrimaryStructureForStructureType()`), and units are deployed there. Shipments, discounts and salvage don't exist. Carry-all logic: see [#584](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/584).
