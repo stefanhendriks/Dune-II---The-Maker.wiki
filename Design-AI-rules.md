@@ -73,3 +73,10 @@ Planned:
 - High Tech and Starport are not yet production lines: `factory_idle()` knows Barracks, WOR, Light and Heavy Factory only, and `is_training_unit()` ignores starport orders.
 
 See also [AI](Design-AI) for the wider AI design questions.
+
+## Further reading
+
+- [Event condition action](https://en.wikipedia.org/wiki/Event_condition_action): the "ECA" rule form (our rules have no event part yet).
+- [AI scripting reference for Age of Empires II](https://airef.github.io/): the closest example from a game.
+- [Production system](https://en.wikipedia.org/wiki/Production_system_(computer_science)): the general theory of condition and action rules.
+- [Blackboard pattern](https://en.wikipedia.org/wiki/Blackboard_(design_pattern)): where the name `AIBlackboard` comes from.
