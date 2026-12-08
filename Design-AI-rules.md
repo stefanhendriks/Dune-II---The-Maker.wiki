@@ -8,6 +8,8 @@ Writing your own rules? See [AI rules for modders](Design-AI-rules-for-modders).
 
 AI behaviour moves out of the hard-coded `cPlayerBrain` classes into rule files (`.brn`): "when these conditions hold, do this action" (ECA style). Rules are checked on a timer, they do not react to events.
 
+Sandworm behaviour was hard-coded in the game. With a rule file it can be changed completely without recompiling the engine, only testing is needed. It is a big feature that has been in the works for a long time.
+
 First step: reproduce today's behaviour, starting with the sandworm. The skirmish and campaign AI are still C++.
 
 ## How a rule file ties in
@@ -28,17 +30,76 @@ Words are bound to C++ in three steps. There is no scripting engine and a file c
 
 So a new word means: parser, runner, blackboard or commander, and [docs/ai-rules.md](https://github.com/stefanhendriks/Dune-II---The-Maker/blob/improv/sandworm-ai-blackboard/docs/ai-rules.md).
 
-## One example
+## Worked example: the classic sandworm
+
+The whole of `SandwormRules.brn`, as on the PR branch:
 
 ```
+;
+; How sandworms behave. Every [Rule: <name>] section is one rule, its lines are "KEY value" (no "=").
+; All words are listed in docs/ai-rules.md of the source repository.
+;
+;   WHEN      conditions, joined with AND; NOT turns around the one condition after it, or a whole group
+;             in parentheses: NOT (waiting() AND idle())
+;   DO        one action, or SET <variable> TO <value>
+;   PRIORITY  a worm gets one order per brain tick: of the highest priority of which all conditions hold
+;             (equal priorities: the order of this file). SET rules do not count, all that hold run
+;   COOLDOWN  the rule is checked once every this many brain ticks (a tick is about 100 ms)
+;
+; Words in capitals belong to the language, words with () (no space before it) are functions, other lower case words are variables.
+;
+; Conditions: idle(), waiting(), no_free_cell(), ready_to_hunt(), unit_within(<cells>),
+;             and comparisons "<value> < <value>" or "<value> IS <value>"
+; Actions:    move_to_random_sandworm_cell(), die(), attack_unit(), create_worm(), SET <variable> TO <value>
+;
+; A value is worm_count() (the worms alive), desired_worms() (the amount of the scenario or the skirmish setup),
+; TRUE, FALSE, a number, a variable or a yes/no function:
+; "idle() IS TRUE" is the same as "idle()", "idle() IS FALSE" the same as "NOT idle()". Variables are
+; shared by all worms and must be listed in [StateVariables].
+;
+; A rule with DO create_worm(), or with DO SET and no yes/no functions, is not about a worm: it runs once on its own,
+; and its COOLDOWN only counts while its conditions hold.
+;
+; Hunting: WHEN ready_to_hunt() AND unit_within(<cells>), DO attack_unit(). A worm is ready every now and then,
+; and not for a while after eating. It attacks the nearest ground unit on sand within that many cells.
+;
+; Creating: the COOLDOWN of the Respawn rule can be random ("600 TO 2399"). Up to two missing worms come back
+; after one wait.
+;
+
+[Meta]
+name = "Sandworm Classic"
+
+; every variable of the rules, with the value it starts with, such as:
+;   eat_count = 0
+[StateVariables]
+
 [Rule: Hunt]
 WHEN ready_to_hunt() AND unit_within(16)
 DO attack_unit()
 PRIORITY 3
 COOLDOWN 0
+
+[Rule: Vanish]
+WHEN NOT waiting() AND idle() AND no_free_cell()
+DO die()
+PRIORITY 2
+COOLDOWN 5
+
+[Rule: Wander]
+WHEN NOT waiting() AND idle()
+DO move_to_random_sandworm_cell()
+PRIORITY 1
+COOLDOWN 5
+
+[Rule: Respawn]
+WHEN worm_count() < desired_worms()
+DO create_worm()
+PRIORITY 1
+COOLDOWN 600 TO 2399
 ```
 
-A worm that is due to look for food, with something edible within 16 cells, attacks the nearest one.
+Taking `Hunt` as an example: a worm that is due to look for food, with something edible within 16 cells, attacks the nearest one.
 
 ## Timing
 
@@ -65,6 +126,7 @@ Planned:
 - Actions `build_structure()`, `train_unit()`, `order_squad()`.
 - `reserved_money()`: budget already claimed by a higher priority rule in the same tick. It comes with the first action that spends money.
 - Later: skirmish and campaign behaviour as rules.
+- A Blockly-style program in Python: assemble bricks to create `.brn` files, no development skills needed.
 
 ## Open points
 
