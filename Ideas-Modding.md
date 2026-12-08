@@ -1,5 +1,9 @@
 Back to [Ideas](Ideas)
 
+## AI rule files
+
+In progress: change AI behaviour with rule files, see [AI rules for modders](Design-AI-rules-for-modders).
+
 ## Load the game as a mod
 
 *Originally [#78](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/78) (2020).*

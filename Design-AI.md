@@ -2,6 +2,8 @@ Back to [Design](Design)
 
 Status: **open question**. Collects the AI design questions from the (now closed) tickets below.
 
+Work in progress: [AI rules](Design-AI-rules), AI behaviour in rule files instead of C++.
+
 ## Scriptable campaign AI ([#199](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/199))
 
 The campaign AI per mission is hard-coded in `cPlayerBrainCampaign`. Better: let a section in the scenario INI influence it. That may break compatibility with the original Dune 2 scenario files, which is acceptable since D2TM is not a 1:1 clone. Even better: let the AI create its own missions (reuse logic from the skirmish AI) instead of scripting them.
