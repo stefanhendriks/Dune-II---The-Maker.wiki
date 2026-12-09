@@ -54,3 +54,18 @@ Today an eaten unit disappears at once. Instead:
 - the worm's animation continues, and maybe the worm looks bigger while eating.
 
 Fits together with the screen shake above.
+
+## Own-team halos under units
+
+*Originally [#1971](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1971) (2026), an idea from The Quarter Master.*
+
+- An options toggle draws a round halo under your own team's units, in your team colour, 60 to 70% opaque, in one pass before all units are drawn.
+- Later, house colours could move from the unit sprites to the halos, so an enemy faction stays a bit mysterious: you see it is Harkonnen, but no more.
+- Helps with two same-house players looking alike ([#76](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/76)) and with Fremen vs Fremen ([#1423](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1423)).
+- Code fit: `cUnitDrawer::draw()` draws per unit; a halo pass fits before `draw_units()` in `cDrawManager::drawCombatState()`; the colour comes from `cPlayer::getColors()`. A neutral sprite base (no house colours) needs new art.
+
+Open questions, not decided:
+1. Add halos on top of house colours first, or replace the sprite colours? (Suggestion: add first, default off.)
+2. Own team only, or allies dimmer and enemies none? (Suggestion: own full, allies dimmer, enemies none.)
+3. Player colour (see #76) or house colour? (Suggestion: player colour, house colour as default.)
+4. Units only, or structures too? (Suggestion: units only.)
