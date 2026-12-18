@@ -51,3 +51,15 @@ Points to work out:
 - Playing a sequence of samples back to back, on the voice track ([#1446](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1446)).
 
 Related open ticket: [#235](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/235) "Missile launched" when a Death Hand is launched (can be done with a single sample, does not need this).
+
+## Mentat encyclopedia
+
+*Originally [#770](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/770).*
+
+In Dune 2 the mentat is also an in-game reference: pick a subject (the current briefing: advice and orders; the houses; structures and units) and the mentat talks about it next to a picture or animation of the subject. D2TM's mentat only does briefings, house introductions and win/lose talk. The original ticket has screenshots and a video.
+
+Points to work out:
+- Which subjects are listed and whether the list grows with the mission (tech level).
+- Where texts and animations come from; assets belong in the Data repo (`Dune-II---The-Maker-Data`).
+- A button to open it from the game, pausing the game meanwhile.
+- Related: mentat animations from overlay frames [#1834](https://github.com/stefanhendriks/Dune-II---The-Maker/issues/1834).
